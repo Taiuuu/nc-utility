@@ -17,7 +17,7 @@ NC Utility es un software de optimización de PC Windows para Nico Opti (@nicoop
 
 ## Estructura del repositorio
 
-`E0` deja implementados los cimientos y los documentos. La app de escritorio y el paquete compartido de UI avanzaron hasta E1.2; el resto de aplicaciones y el backend todavía no contienen implementación.
+`E0` deja implementados los cimientos y los documentos. La app de escritorio y el paquete compartido de UI avanzaron hasta E1.3; el shell E1.4 está pendiente. El resto de aplicaciones y el backend todavía no contienen implementación.
 
 ```text
 nc-utility/
@@ -25,7 +25,7 @@ nc-utility/
 │  ├─ copilot-instructions.md       # implementado
 │  └─ workflows/ci.yml              # implementado
 ├─ apps/
-│  ├─ desktop/                      # scaffold E1.1 + galería de desarrollo E1.2
+│  ├─ desktop/                      # scaffold E1.1 + galería E1.2 + shell E1.4 pendiente
 │  ├─ admin/.gitkeep                # vacío; sin código
 │  └─ landing/.gitkeep              # vacío; sin código
 ├─ packages/
@@ -37,6 +37,8 @@ nc-utility/
 │     ├─ package.json               # exports de código fuente y estilos
 │     ├─ tsconfig.json               # implementado
 │     └─ src/                       # design system glassmorphism E1.2
+├─ assets/
+│  └─ branding/                     # originales de marca e ícono fuente
 ├─ supabase/.gitkeep                # vacío; sin configuración ni migraciones
 ├─ docs/
 │  ├─ architecture.md               # implementado
@@ -95,7 +97,9 @@ Registro público desactivado en Supabase Auth; un único usuario admin; MFA TOT
 
 ## Estado actual
 
-Etapa actual: E1.2 completada.
+Etapa actual: E1.3 completada.
+
+E1 se divide en E1.1 (scaffold), E1.2 (design system), E1.3 (branding) y E1.4 (shell con navegación y links sociales). Los originales de marca viven en `assets/branding/`, los derivados de UI en `packages/ui/src/assets/` y los íconos nativos en `apps/desktop/src-tauri/icons/`.
 
 ### Decisiones tomadas
 

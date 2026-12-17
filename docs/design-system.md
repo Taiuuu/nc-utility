@@ -107,6 +107,30 @@ Props: `size` (`sm` | `md` | `lg`), `aria-label` (por defecto `"Cargando"`) y at
 <Spinner size="md" aria-label="Actualizando" />
 ```
 
+### `BrandLogo`
+
+Logo de NC Utility con alturas de 20, 28 y 44 px (`sm`, `md`, `lg`), proporción preservada y nombre accesible `"NC Utility"` por defecto. Acepta `className`, `alt` y `decorative`; la variante decorativa queda oculta para tecnologías de asistencia.
+
+```tsx
+<BrandLogo size="md" />
+<BrandLogo size="sm" decorative />
+```
+
+## Marca
+
+- Los originales se conservan una sola vez en `assets/branding/`: `LOGO_NC.png` (con fondo) y `LOGO_NC_sin_fondo.png` (transparente).
+- El logo recortado y optimizado para UI vive en `packages/ui/src/assets/logo-nc.png`; el ícono cuadrado fuente está en `assets/branding/app-icon-1024.png`.
+- Los íconos nativos de Windows están en `apps/desktop/src-tauri/icons/`.
+- Usá el logo sobre fondos oscuros; no lo deformes ni alteres su proporción. El tamaño mínimo recomendado es 20 px de alto.
+- Para regenerar los derivados desde la raíz del repositorio, con Python y Pillow disponibles:
+
+```powershell
+python -c "from pathlib import Path; from PIL import Image; s=Image.open('assets/branding/LOGO_NC_sin_fondo.png').convert('RGBA'); b=s.getchannel('A').getbbox(); l=s.crop(b); p=Image.new('RGBA',(l.width+16,l.height+16),(0,0,0,0)); p.alpha_composite(l,(8,8)); u=p.resize((512,round(p.height*512/p.width)),Image.Resampling.LANCZOS); Path('packages/ui/src/assets').mkdir(parents=True,exist_ok=True); u.save('packages/ui/src/assets/logo-nc.png',optimize=True,compress_level=9); c=Image.open('assets/branding/LOGO_NC.png').convert('RGB').getpixel((0,0)); i=Image.new('RGBA',(1024,1024),(*c,255)); w=round(1024*.72); h=round(l.height*w/l.width); i.alpha_composite(l.resize((w,h),Image.Resampling.LANCZOS),((1024-w)//2,(1024-h)//2)); i.convert('RGB').save('assets/branding/app-icon-1024.png',optimize=True,compress_level=9)"
+pnpm --filter @nc/desktop tauri icon ..\..\assets\branding\app-icon-1024.png
+```
+
+La CLI de Tauri genera íconos para varias plataformas; en este repositorio se conservan solo `32x32.png`, `128x128.png`, `128x128@2x.png` e `icon.ico`, referenciados por la configuración de Windows.
+
 ## Galería de desarrollo
 
 La galería se carga solo cuando Vite está en desarrollo y `VITE_SHOW_GALLERY` vale exactamente `true`. En PowerShell:

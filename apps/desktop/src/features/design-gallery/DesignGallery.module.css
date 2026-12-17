@@ -14,6 +14,12 @@
   padding: var(--nc-space-4) 0;
 }
 
+.logoOnBackground {
+  display: grid;
+  gap: var(--nc-space-4);
+  padding: var(--nc-space-4) 0;
+}
+
 .header h1 {
   margin: var(--nc-space-2) 0;
   font-size: clamp(2rem, 5vw, 3rem);
@@ -35,6 +41,10 @@
 .content h2 {
   margin: 0 0 var(--nc-space-4);
   font-size: var(--nc-font-size-lg);
+}
+
+.logoOnBackground h2 {
+  margin: 0;
 }
 
 .row {

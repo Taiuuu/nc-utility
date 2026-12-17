@@ -1,9 +1,19 @@
 import { useState } from 'react';
-import { AppBackground, Badge, Button, GlassPanel, ProgressBar, Spinner, Switch } from '@nc/ui';
+import {
+  AppBackground,
+  Badge,
+  BrandLogo,
+  Button,
+  GlassPanel,
+  ProgressBar,
+  Spinner,
+  Switch,
+} from '@nc/ui';
 import styles from './DesignGallery.module.css';
 
 const badgeTones = ['neutral', 'info', 'success', 'warning', 'danger'] as const;
 const buttonVariants = ['primary', 'secondary', 'ghost', 'danger'] as const;
+const logoSizes = ['sm', 'md', 'lg'] as const;
 
 export function DesignGallery() {
   const [switchChecked, setSwitchChecked] = useState(true);
@@ -16,6 +26,24 @@ export function DesignGallery() {
           <h1>Galería del design system</h1>
           <p>Componentes, estados y tokens visuales de la base glassmorphism.</p>
         </header>
+
+        <section className={styles.logoOnBackground} aria-label="Marca sobre el fondo de la app">
+          <h2>Marca · sobre AppBackground</h2>
+          <div className={styles.row}>
+            {logoSizes.map((size) => (
+              <BrandLogo key={size} size={size} />
+            ))}
+          </div>
+        </section>
+
+        <GlassPanel as="section" padding="lg">
+          <h2>Marca · sobre vidrio</h2>
+          <div className={styles.row}>
+            {logoSizes.map((size) => (
+              <BrandLogo key={size} size={size} />
+            ))}
+          </div>
+        </GlassPanel>
 
         <GlassPanel as="section" padding="lg">
           <h2>Paneles</h2>

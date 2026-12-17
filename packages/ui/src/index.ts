@@ -4,6 +4,8 @@ export { Badge } from './components/Badge/Badge';
 export type { BadgeProps, BadgeTone } from './components/Badge/Badge';
 export { Button } from './components/Button/Button';
 export type { ButtonProps, ButtonSize, ButtonVariant } from './components/Button/Button';
+export { BrandLogo } from './components/BrandLogo/BrandLogo';
+export type { BrandLogoProps, BrandLogoSize } from './components/BrandLogo/BrandLogo';
 export { GlassPanel } from './components/GlassPanel/GlassPanel';
 export type {
   GlassPanelElement,

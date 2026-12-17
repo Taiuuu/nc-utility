@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { AppInfo } from '@nc/shared';
+import { BrandLogo } from '@nc/ui';
 import { getAppInfo } from './lib/tauri';
 
 const DesignGallery = import.meta.env.DEV
@@ -36,6 +37,7 @@ function DesktopApp() {
 
   return (
     <main className="desktop-app">
+      <BrandLogo decorative />
       <h1>NC Utility</h1>
       {appInfo ? (
         <p>{appInfo.version}</p>
