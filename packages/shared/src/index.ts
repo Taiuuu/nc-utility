@@ -1,2 +1,8 @@
-// Punto de entrada futuro para tipos, esquemas Zod y constantes compartidas.
-export {};
+import { z } from 'zod';
+
+export const AppInfoSchema = z.object({
+  name: z.string().trim().min(1),
+  version: z.string().trim().min(1),
+});
+
+export type AppInfo = z.infer<typeof AppInfoSchema>;

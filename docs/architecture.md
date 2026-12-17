@@ -39,3 +39,7 @@ packages/ui     Design system compartido (solo scaffold en E0)
 supabase/       Configuración y migraciones futuras (vacía en E0)
 docs/           Documentación del proyecto
 ```
+
+## App de escritorio
+
+La app de escritorio vive en `apps/desktop` como paquete `@nc/desktop`. El flujo de datos para operaciones locales es `React -> src/lib/tauri.ts -> validación AppInfoSchema (Zod) -> comando Rust`. El frontend no llama a `invoke` fuera del wrapper de Tauri y Rust expone comandos registrados mediante `tauri::generate_handler!`.

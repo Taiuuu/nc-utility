@@ -20,3 +20,9 @@ Cloudflare Access puede agregarse como protección opcional delante del panel.
 - El servidor nunca envía comandos arbitrarios a la app; solo operaciones de una lista blanca local.
 - El panel y la landing publican headers de seguridad, incluida una política CSP.
 - El escaneo de secretos en CI usa directamente el CLI de Gitleaks (MIT), con versión fijada y checksum SHA-256 verificado; se evita `gitleaks-action` porque exige licencia.
+
+## Seguridad de Tauri
+
+- La app usa una CSP estricta y la capability `core:default` solamente en la ventana `main`.
+- Las DevTools están disponibles únicamente en builds de debug.
+- Cada plugin nuevo o permiso adicional requiere justificación, revisión de alcance y actualización de la documentación antes de agregarse.

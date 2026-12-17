@@ -55,3 +55,38 @@ jobs:
           chmod +x gitleaks
       - name: Escanear secretos
         run: ./gitleaks git --redact --no-banner --verbose
+
+  desktop-rust:
+    name: Escritorio Rust
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v7
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Cache de Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - name: Configurar pnpm
+        uses: pnpm/action-setup@v6
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+      - name: Verificar formato Rust
+        working-directory: apps/desktop/src-tauri
+        run: cargo fmt --check
+      - name: Ejecutar Clippy
+        working-directory: apps/desktop/src-tauri
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Ejecutar tests Rust
+        working-directory: apps/desktop/src-tauri
+        run: cargo test

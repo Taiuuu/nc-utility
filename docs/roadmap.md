@@ -3,7 +3,9 @@
 | Etapa  | Contenido                                                                                                | Acción manual                  |
 | ------ | -------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | E0     | Fundaciones: repo, monorepo, context, instrucciones, lint, CI                                            | Crear repo remoto              |
-| E1     | Design system + shell de la app (incluye scaffold Tauri)                                                 | —                              |
+| E1.1   | Scaffold Tauri 2 + React + TypeScript; configuración segura y CI Rust                                    | —                              |
+| E1.2   | Design system compartido                                                                                 | —                              |
+| E1.3   | Shell de la app de escritorio                                                                            | —                              |
 | E2     | Supabase base: proyecto, migraciones, RLS, seed de planes                                                | Crear proyecto, CLI login/link |
 | E3     | Licencias (servidor): Edge Functions + firma Ed25519 + tests                                             | Cargar secretos                |
 | E4     | Licencias (cliente): huella, almacenamiento seguro, verificación offline, pantalla de activación, gating | —                              |

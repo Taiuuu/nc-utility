@@ -25,7 +25,7 @@ nc-utility/
 │  ├─ copilot-instructions.md       # implementado
 │  └─ workflows/ci.yml              # implementado
 ├─ apps/
-│  ├─ desktop/.gitkeep              # vacío; sin código
+│  ├─ desktop/                      # scaffold E1.1 implementado
 │  ├─ admin/.gitkeep                # vacío; sin código
 │  └─ landing/.gitkeep              # vacío; sin código
 ├─ packages/
@@ -95,13 +95,16 @@ Registro público desactivado en Supabase Auth; un único usuario admin; MFA TOT
 
 ## Estado actual
 
-Etapa actual: E0 completada.
+Etapa actual: E1.1 completada.
 
 ### Decisiones tomadas
 
 Formato para registrar decisiones: `- AAAA-MM-DD: decisión`.
 
 - 2026-12-17: Escaneo de secretos en CI con CLI de gitleaks (no la action, que exige licencia).
+- 2026-12-17: App de escritorio identificada como `com.nicoopti.ncutility`, con CSP estricta y solo la capability `core:default`.
+- 2026-12-17: Rust usa Clippy con `unwrap_used` y `expect_used` prohibidos; el paquete usa Tauri 2 y el frontend React/TypeScript.
+- 2026-12-17: TypeScript 6.0.3 fijado para mantener compatibilidad con `typescript-eslint` 8.76.0.
 
 ## Acciones manuales del dueño previstas
 
