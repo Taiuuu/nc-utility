@@ -2,7 +2,7 @@
 
 Software de optimización de PC Windows para Nico Opti. El proyecto contempla una app de escritorio, un panel privado de administración, una landing pública y un backend Supabase.
 
-**Estado:** E1.2 - design system compartido preparado.
+**Estado:** E1.4 completada; shell de escritorio listo. La siguiente etapa es E2 (base de Supabase).
 
 ## Requisitos
 
@@ -30,6 +30,8 @@ pnpm --filter @nc/desktop tauri dev
 pnpm --filter @nc/desktop tauri build
 pnpm --filter @nc/desktop tauri build --debug --no-bundle
 ```
+
+El shell incluye Inicio, Monitor, Tweaks, Mi PC, Herramientas y Licencia. Inicio está disponible; las otras cinco secciones son placeholders. TikTok e Instagram se abren en el navegador del sistema; YouTube queda deshabilitado hasta que exista el canal.
 
 ## Galería de desarrollo
 

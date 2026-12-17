@@ -1,0 +1,50 @@
+.social {
+  display: grid;
+  gap: var(--nc-space-2);
+}
+
+.heading {
+  margin: 0;
+  padding: 0 var(--nc-space-2);
+  color: var(--nc-text-muted);
+  font-size: var(--nc-font-size-xs);
+  font-weight: var(--nc-font-weight-semibold);
+}
+
+.list {
+  display: grid;
+  gap: var(--nc-space-1);
+}
+
+.socialButton {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.label {
+  color: var(--nc-text);
+  font-size: var(--nc-font-size-xs);
+}
+
+.details {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--nc-space-1);
+  color: var(--nc-text-muted);
+  font-size: 0.65rem;
+}
+
+.error {
+  margin: 0;
+  padding: 0 var(--nc-space-2);
+  color: var(--nc-warning);
+  font-size: var(--nc-font-size-xs);
+}

@@ -4,10 +4,3 @@ body,
   min-width: 900px;
   min-height: 600px;
 }
-
-.desktop-app {
-  min-height: 100vh;
-  display: grid;
-  place-content: center;
-  text-align: center;
-}

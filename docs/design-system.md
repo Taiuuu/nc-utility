@@ -147,6 +147,10 @@ $env:VITE_SHOW_GALLERY='true'; pnpm --filter @nc/desktop dev
 
 Abrí `http://localhost:1420`. La galería evita llamar a `get_app_info`; la app normal mantiene el flujo de E1.1. El código de la galería se separa mediante importación dinámica y no se incluye en el bundle de producción.
 
+## Composición del shell
+
+El shell de escritorio combina `AppBackground` con una barra lateral de vidrio `GlassPanel` y un área principal independiente. La navegación usa links accesibles y las tarjetas de Inicio usan `GlassPanel` interactivos; los destinos todavía no implementados se identifican con `Badge`. Se mantienen como máximo dos niveles de blur simultáneos (barra lateral y superficie de contenido), sin incorporar componentes genéricos nuevos a `@nc/ui`.
+
 ## Ventana nativa
 
 El efecto Mica/Acrylic nativo de Windows queda como mejora opcional futura. El efecto actual es CSS dentro de la webview; esta etapa no modifica la transparencia de la ventana ni la CSP de Tauri.

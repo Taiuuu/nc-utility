@@ -25,7 +25,7 @@ nc-utility/
 │  ├─ copilot-instructions.md       # implementado
 │  └─ workflows/ci.yml              # implementado
 ├─ apps/
-│  ├─ desktop/                      # scaffold E1.1 + galería E1.2 + shell E1.4 pendiente
+│  ├─ desktop/                      # scaffold, design system, branding y shell E1.4
 │  ├─ admin/.gitkeep                # vacío; sin código
 │  └─ landing/.gitkeep              # vacío; sin código
 ├─ packages/
@@ -97,9 +97,9 @@ Registro público desactivado en Supabase Auth; un único usuario admin; MFA TOT
 
 ## Estado actual
 
-Etapa actual: E1.3 completada.
+Etapa actual: E1.4 completada (cierra E1). La siguiente etapa es E2 (base de Supabase).
 
-E1 se divide en E1.1 (scaffold), E1.2 (design system), E1.3 (branding) y E1.4 (shell con navegación y links sociales). Los originales de marca viven en `assets/branding/`, los derivados de UI en `packages/ui/src/assets/` y los íconos nativos en `apps/desktop/src-tauri/icons/`.
+E1 se dividió en E1.1 (scaffold), E1.2 (design system), E1.3 (branding) y E1.4 (shell con navegación y links sociales). Los originales de marca viven en `assets/branding/`, los derivados de UI en `packages/ui/src/assets/` y los íconos nativos en `apps/desktop/src-tauri/icons/`. La navegación vive en `apps/desktop/src/config/navigation.ts`; la apertura externa centralizada está en `apps/desktop/src/lib/external.ts`.
 
 ### Decisiones tomadas
 
@@ -110,6 +110,7 @@ Formato para registrar decisiones: `- AAAA-MM-DD: decisión`.
 - 2026-12-17: Rust usa Clippy con `unwrap_used` y `expect_used` prohibidos; el paquete usa Tauri 2 y el frontend React/TypeScript.
 - 2026-12-17: TypeScript 6.0.3 fijado para mantener compatibilidad con `typescript-eslint` 8.76.0.
 - 2026-12-17: `@nc/ui` usa CSS Modules y custom properties, se consume desde TypeScript fuente sin build y respeta accesibilidad, movimiento reducido y transparencia reducida.
+- 2026-12-17: El shell usa `react-router` con `createMemoryRouter`, `lucide-react` para íconos y `tauri-plugin-opener` con un scope que permite solo las URLs exactas de TikTok e Instagram; YouTube queda deshabilitado hasta que exista el canal.
 
 ## Acciones manuales del dueño previstas
 

@@ -1,0 +1,26 @@
+.page {
+  display: grid;
+  justify-items: start;
+  gap: var(--nc-space-4);
+  width: min(100%, 680px);
+  margin: clamp(0px, 10vh, 96px) auto 0;
+}
+
+.icon {
+  color: var(--nc-accent-hover);
+}
+
+.page h1,
+.page p {
+  margin: 0;
+}
+
+.page h1 {
+  font-size: var(--nc-font-size-2xl);
+}
+
+.page p {
+  max-width: 48ch;
+  color: var(--nc-text-secondary);
+  line-height: var(--nc-line-height-normal);
+}

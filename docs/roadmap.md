@@ -6,8 +6,8 @@
 | E1.1   | Scaffold Tauri 2 + React + TypeScript; configuración segura y CI Rust                                    | —                              |
 | E1.2   | ✅ Completada: design system compartido (tokens, estilos y componentes glassmorphism)                    | —                              |
 | E1.3   | ✅ Completada: branding (assets, íconos y componente `BrandLogo`)                                        | —                              |
-| E1.4   | Pendiente: shell de la app con navegación y links sociales                                               | —                              |
-| E2     | Supabase base: proyecto, migraciones, RLS, seed de planes                                                | Crear proyecto, CLI login/link |
+| E1.4   | ✅ Completada: shell de escritorio con navegación, páginas placeholder y links sociales                  | —                              |
+| E2     | Siguiente: Supabase base, migraciones, RLS y seed de planes                                              | Crear proyecto, CLI login/link |
 | E3     | Licencias (servidor): Edge Functions + firma Ed25519 + tests                                             | Cargar secretos                |
 | E4     | Licencias (cliente): huella, almacenamiento seguro, verificación offline, pantalla de activación, gating | —                              |
 | E5     | Admin: acceso (login, MFA, guardas de ruta, shell)                                                       | Crear usuario admin y MFA      |

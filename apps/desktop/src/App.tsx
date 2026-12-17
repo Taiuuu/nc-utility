@@ -1,7 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import type { AppInfo } from '@nc/shared';
-import { BrandLogo } from '@nc/ui';
-import { getAppInfo } from './lib/tauri';
+import { lazy, Suspense } from 'react';
+import { RouterProvider } from 'react-router';
+import { createAppRouter } from './app/router';
 
 const DesignGallery = import.meta.env.DEV
   ? lazy(() =>
@@ -11,44 +10,7 @@ const DesignGallery = import.meta.env.DEV
     )
   : null;
 
-function DesktopApp() {
-  const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-
-    getAppInfo()
-      .then((info) => {
-        if (active) {
-          setAppInfo(info);
-        }
-      })
-      .catch((reason: unknown) => {
-        if (active) {
-          setError(reason instanceof Error ? reason.message : 'Unable to load app information');
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  return (
-    <main className="desktop-app">
-      <BrandLogo decorative />
-      <h1>NC Utility</h1>
-      {appInfo ? (
-        <p>{appInfo.version}</p>
-      ) : error ? (
-        <p role="alert">{error}</p>
-      ) : (
-        <p role="status">Loading...</p>
-      )}
-    </main>
-  );
-}
+const router = createAppRouter();
 
 function App() {
   if (
@@ -63,7 +25,7 @@ function App() {
     );
   }
 
-  return <DesktopApp />;
+  return <RouterProvider router={router} />;
 }
 
 export default App;

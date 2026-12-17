@@ -44,6 +44,14 @@ docs/           Documentación del proyecto
 
 La app de escritorio vive en `apps/desktop` como paquete `@nc/desktop`. El flujo de datos para operaciones locales es `React -> src/lib/tauri.ts -> validación AppInfoSchema (Zod) -> comando Rust`. El frontend no llama a `invoke` fuera del wrapper de Tauri y Rust expone comandos registrados mediante `tauri::generate_handler!`.
 
+### Shell y navegación
+
+El shell (`src/features/shell/`) compone el `AppBackground`, una barra lateral fija y un área principal con scroll propio. `src/config/navigation.ts` define las seis secciones; `src/app/router.tsx` las registra en un `createMemoryRouter`, con Inicio disponible y el resto como páginas de próxima implementación. La galería de desarrollo sigue condicionada por `VITE_SHOW_GALLERY` y no se incluye en el build de producción.
+
+### Enlaces externos
+
+La UI solicita abrir URLs únicamente mediante `src/lib/external.ts` (`openExternal`). El wrapper valida HTTPS y compara la URL completa con los enlaces habilitados en `src/config/links.ts` antes de llamar a `openUrl` de `tauri-plugin-opener`. El plugin y el permiso con scope exacto se registran en la app Tauri; no se habilita acceso a archivos.
+
 ## Paquete de UI
 
 `packages/ui` se publica como `@nc/ui` y contiene exclusivamente presentación: tokens CSS custom properties, estilos globales, CSS Modules y componentes reutilizables sin lógica de negocio ni llamadas a Tauri o Supabase. Se consume desde `src/` mediante los exports del paquete, sin paso de build.
