@@ -1,0 +1,111 @@
+# Contexto del proyecto
+
+## Qué es
+
+NC Utility es un software de optimización de PC Windows para Nico Opti (@nicooptimizaciones). Incluye una app de escritorio para monitor de rendimiento, aplicar y revertir tweaks, ficha de PC y herramientas; un panel privado de administración de licencias, clientes, turnos e historial; una landing pública con turnos y descargas; y un backend para identidad, datos y operaciones. Las funciones de la app dependen de la licencia o el plan.
+
+## Stack
+
+- **Desktop:** Tauri 2, Rust, React, TypeScript y Vite.
+- **Admin:** React, Vite y TypeScript.
+- **Landing:** Astro.
+- **Backend:** Supabase (Postgres, Auth + MFA, Edge Functions en TypeScript y RLS).
+- **Hosting:** Cloudflare Pages.
+- **Releases:** GitHub Releases + updater de Tauri.
+- **Antibots:** Cloudflare Turnstile.
+- **Monorepo:** pnpm workspaces.
+
+## Estructura del repositorio
+
+`E0` deja implementados los cimientos y los documentos. Las aplicaciones y el backend todavía no contienen implementación.
+
+```text
+nc-utility/
+├─ .github/
+│  ├─ copilot-instructions.md       # implementado
+│  └─ workflows/ci.yml              # implementado
+├─ apps/
+│  ├─ desktop/.gitkeep              # vacío; sin código
+│  ├─ admin/.gitkeep                # vacío; sin código
+│  └─ landing/.gitkeep              # vacío; sin código
+├─ packages/
+│  ├─ shared/
+│  │  ├─ package.json               # implementado
+│  │  ├─ tsconfig.json              # implementado
+│  │  └─ src/index.ts               # scaffold implementado; sin lógica
+│  └─ ui/
+│     ├─ package.json               # implementado
+│     ├─ tsconfig.json              # implementado
+│     └─ src/index.ts               # scaffold implementado; sin UI
+├─ supabase/.gitkeep                # vacío; sin configuración ni migraciones
+├─ docs/
+│  ├─ architecture.md               # implementado
+│  ├─ licensing.md                  # implementado
+│  ├─ security.md                   # implementado
+│  └─ roadmap.md                    # implementado
+├─ .editorconfig                    # implementado
+├─ .gitattributes                   # implementado
+├─ .gitignore                       # implementado
+├─ .env.example                     # implementado; sin variables ni valores
+├─ .nvmrc                           # implementado
+├─ .prettierrc.json                 # implementado
+├─ .prettierignore                  # implementado
+├─ eslint.config.mjs                # implementado
+├─ tsconfig.base.json               # implementado
+├─ package.json                     # implementado
+├─ pnpm-workspace.yaml              # implementado
+├─ pnpm-lock.yaml                   # generado por pnpm
+├─ context.md                       # implementado
+└─ README.md                        # implementado
+```
+
+## Principios de arquitectura
+
+1. Separación de responsabilidades: UI / lógica / acceso a sistema / datos.
+2. Seguridad primero: RLS en todas las tablas, secretos solo en servidor, validación con Zod (TypeScript) y Serde (Rust).
+3. Los tweaks son declarativos, tienen `riskLevel` (verde/amarillo/rojo), `requiresAdmin`, detección de estado actual, backup previo y reversión.
+4. El servidor NUNCA envía comandos arbitrarios a la app: solo datos con operaciones de una lista blanca local.
+5. Licencias: la key se guarda hasheada; la app recibe un token firmado Ed25519, lo verifica offline con una clave pública embebida y lo guarda cifrado (DPAPI); período de gracia offline de 7 días.
+6. Los tweaks premium se descargan como packs firmados solo tras validar la licencia; no van en el instalador.
+7. Los clientes de la app NUNCA leen tablas directamente: solo hablan con Edge Functions.
+8. UI glassmorphism: fondo oscuro con tintes azules, paneles translúcidos con blur.
+9. Sin dependencias ni archivos innecesarios. Sin duplicación.
+
+## Modelo de datos previsto
+
+`admins`, `plans`, `plan_features`, `customers`, `licenses` (con `key_hash`), `devices`, `pc_specs`, `bookings`, `service_records`, `tweak_packs` y `audit_log`.
+
+## Seguridad del panel admin
+
+Registro público desactivado en Supabase Auth; un único usuario admin; MFA TOTP obligatorio (AAL2); `is_admin()` en cada política RLS; `audit_log`; Cloudflare Access opcional.
+
+## Límites del plan gratuito de Supabase
+
+- El proyecto se pausa tras 7 días de inactividad. Se resolverá en E17 con keepalive en GitHub Actions.
+- 500 MB de base.
+- 500.000 invocaciones de Edge Functions por mes.
+- Sin backups automáticos. Se resolverá en E17 con backup cifrado semanal.
+
+## Convenciones
+
+- TypeScript estricto.
+- Rust sin `unwrap()` ni `expect()` en producción.
+- Commits con Conventional Commits en inglés (`feat:`, `fix:`, `chore:`, `docs:`).
+- Código en inglés; documentación en español.
+
+## Estado actual
+
+Etapa actual: E0 completada.
+
+### Decisiones tomadas
+
+Formato para registrar decisiones: `- AAAA-MM-DD: decisión`. Todavía no hay decisiones registradas.
+
+## Acciones manuales del dueño previstas
+
+- Crear y configurar el repositorio remoto.
+- Crear la cuenta y el proyecto de Supabase.
+- Generar las claves Ed25519.
+- Crear el usuario admin y configurar MFA.
+- Configurar Cloudflare.
+- Cargar secretos en GitHub Actions.

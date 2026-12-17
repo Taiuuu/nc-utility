@@ -1,0 +1,23 @@
+# Hoja de ruta
+
+| Etapa  | Contenido                                                                                                | Acción manual                  |
+| ------ | -------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| E0     | Fundaciones: repo, monorepo, context, instrucciones, lint, CI                                            | Crear repo remoto              |
+| E1     | Design system + shell de la app (incluye scaffold Tauri)                                                 | —                              |
+| E2     | Supabase base: proyecto, migraciones, RLS, seed de planes                                                | Crear proyecto, CLI login/link |
+| E3     | Licencias (servidor): Edge Functions + firma Ed25519 + tests                                             | Cargar secretos                |
+| E4     | Licencias (cliente): huella, almacenamiento seguro, verificación offline, pantalla de activación, gating | —                              |
+| E5     | Admin: acceso (login, MFA, guardas de ruta, shell)                                                       | Crear usuario admin y MFA      |
+| E6     | Admin: licencias (generar, listar, revocar, extender, reset de dispositivos)                             | —                              |
+| Hito 1 | Ya se pueden vender keys                                                                                 | —                              |
+| E7     | Monitor de rendimiento                                                                                   | —                              |
+| E8     | Motor de tweaks                                                                                          | —                              |
+| E9     | Catálogo de tweaks por categoría + perfiles automáticos                                                  | —                              |
+| E10    | Packs firmados premium                                                                                   | —                              |
+| E11    | Ficha de PC + antes/después                                                                              | —                              |
+| E12    | Herramientas (drivers, DNS, limpieza, inicio)                                                            | —                              |
+| E13    | Admin: clientes y turnos con calendario                                                                  | —                              |
+| E14    | Admin: historial de servicio, dashboard, auditoría                                                       | —                              |
+| E15    | Landing nueva + formulario de turnos + descargas                                                         | Cloudflare Pages, dominio      |
+| E16    | Release: updater, GitHub Releases, instalador                                                            | Repo público de releases       |
+| E17    | Hardening: keepalive, backups cifrados, QA                                                               | Secretos en GitHub Actions     |
