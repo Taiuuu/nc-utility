@@ -1,26 +1,28 @@
 # Hoja de ruta
 
-| Etapa  | Contenido                                                                                                | Acción manual                  |
-| ------ | -------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| E0     | Fundaciones: repo, monorepo, context, instrucciones, lint, CI                                            | Crear repo remoto              |
-| E1.1   | Scaffold Tauri 2 + React + TypeScript; configuración segura y CI Rust                                    | —                              |
-| E1.2   | ✅ Completada: design system compartido (tokens, estilos y componentes glassmorphism)                    | —                              |
-| E1.3   | ✅ Completada: branding (assets, íconos y componente `BrandLogo`)                                        | —                              |
-| E1.4   | ✅ Completada: shell de escritorio con navegación, páginas placeholder y links sociales                  | —                              |
-| E2     | Siguiente: Supabase base, migraciones, RLS y seed de planes                                              | Crear proyecto, CLI login/link |
-| E3     | Licencias (servidor): Edge Functions + firma Ed25519 + tests                                             | Cargar secretos                |
-| E4     | Licencias (cliente): huella, almacenamiento seguro, verificación offline, pantalla de activación, gating | —                              |
-| E5     | Admin: acceso (login, MFA, guardas de ruta, shell)                                                       | Crear usuario admin y MFA      |
-| E6     | Admin: licencias (generar, listar, revocar, extender, reset de dispositivos)                             | —                              |
-| Hito 1 | Ya se pueden vender keys                                                                                 | —                              |
-| E7     | Monitor de rendimiento                                                                                   | —                              |
-| E8     | Motor de tweaks                                                                                          | —                              |
-| E9     | Catálogo de tweaks por categoría + perfiles automáticos                                                  | —                              |
-| E10    | Packs firmados premium                                                                                   | —                              |
-| E11    | Ficha de PC + antes/después                                                                              | —                              |
-| E12    | Herramientas (drivers, DNS, limpieza, inicio)                                                            | —                              |
-| E13    | Admin: clientes y turnos con calendario                                                                  | —                              |
-| E14    | Admin: historial de servicio, dashboard, auditoría                                                       | —                              |
-| E15    | Landing nueva + formulario de turnos + descargas                                                         | Cloudflare Pages, dominio      |
-| E16    | Release: updater, GitHub Releases, instalador                                                            | Repo público de releases       |
-| E17    | Hardening: keepalive, backups cifrados, QA                                                               | Secretos en GitHub Actions     |
+| Etapa  | Contenido                                                                                                | Acción manual                     |
+| ------ | -------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| E0     | Fundaciones: repo, monorepo, context, instrucciones, lint, CI                                            | Crear repo remoto                 |
+| E1.1   | Scaffold Tauri 2 + React + TypeScript; configuración segura y CI Rust                                    | —                                 |
+| E1.2   | ✅ Completada: design system compartido (tokens, estilos y componentes glassmorphism)                    | —                                 |
+| E1.3   | ✅ Completada: branding (assets, íconos y componente `BrandLogo`)                                        | —                                 |
+| E1.4   | ✅ Completada: shell de escritorio con navegación, páginas placeholder y links sociales                  | —                                 |
+| E2.1   | ✅ Completada: admins, planes, features, auditoría, RLS y seed inicial                                   | Proyecto Supabase y CLI vinculada |
+| E2.2   | Pendiente: customers, licenses, devices                                                                  | —                                 |
+| E2.3   | Pendiente: pc_specs, bookings, service_records, tweak_packs                                              | —                                 |
+| E3     | Licencias (servidor): Edge Functions + firma Ed25519 + tests                                             | Cargar secretos                   |
+| E4     | Licencias (cliente): huella, almacenamiento seguro, verificación offline, pantalla de activación, gating | —                                 |
+| E5     | Admin: acceso (login, MFA, guardas de ruta, shell)                                                       | Crear usuario admin y MFA         |
+| E6     | Admin: licencias (generar, listar, revocar, extender, reset de dispositivos)                             | —                                 |
+| Hito 1 | Ya se pueden vender keys                                                                                 | —                                 |
+| E7     | Monitor de rendimiento                                                                                   | —                                 |
+| E8     | Motor de tweaks                                                                                          | —                                 |
+| E9     | Catálogo de tweaks por categoría + perfiles automáticos                                                  | —                                 |
+| E10    | Packs firmados premium                                                                                   | —                                 |
+| E11    | Ficha de PC + antes/después                                                                              | —                                 |
+| E12    | Herramientas (drivers, DNS, limpieza, inicio)                                                            | —                                 |
+| E13    | Admin: clientes y turnos con calendario                                                                  | —                                 |
+| E14    | Admin: historial de servicio, dashboard, auditoría                                                       | —                                 |
+| E15    | Landing nueva + formulario de turnos + descargas                                                         | Cloudflare Pages, dominio         |
+| E16    | Release: updater, GitHub Releases, instalador                                                            | Repo público de releases          |
+| E17    | Hardening: keepalive, backups cifrados, QA                                                               | Secretos en GitHub Actions        |

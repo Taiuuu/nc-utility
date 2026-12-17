@@ -21,6 +21,16 @@ Cloudflare Access puede agregarse como protección opcional delante del panel.
 - El panel y la landing publican headers de seguridad, incluida una política CSP.
 - El escaneo de secretos en CI usa directamente el CLI de Gitleaks (MIT), con versión fijada y checksum SHA-256 verificado; se evita `gitleaks-action` porque exige licencia.
 
+## Base de datos
+
+- Todas las tablas del esquema `public` tienen RLS; los permisos por defecto para `anon` y `authenticated` se revocan y se otorgan explícitamente solo cuando hacen falta. Esto es necesario porque Supabase expone `public` mediante la API de datos.
+- El `EXECUTE` por defecto heredado de `PUBLIC` para funciones se revoca a nivel global de PostgreSQL y también para `anon` y `authenticated` en `public`; las funciones que necesiten ejecución reciben `GRANT` explícito.
+- `is_admin()` es `SECURITY DEFINER`, usa `search_path` vacío y solo autoriza al usuario registrado en `admins` cuando el JWT contiene `aal = aal2`. Las políticas administrativas usan esta función.
+- `audit_log` es append-only: `authenticated` puede leerlo con AAL2; las Edge Functions pueden insertar con `service_role`; no hay permisos de actualización, borrado ni truncado para los roles de API.
+- La clave publishable (o anon legacy) puede estar en clientes y se considera pública. La clave `secret`/`service_role` nunca sale de Edge Functions ni se configura en clientes, `.env.example` o el smoke test.
+- `config.toml` controla el entorno local. El registro y MFA del proyecto remoto se configuran en el Dashboard de Supabase.
+- En el proyecto remoto, deshabilitá el registro público y los proveedores OAuth; habilitá TOTP para enrollment y verification desde los ajustes de Auth del Dashboard. Mantener verification activa es necesario para obtener sesiones `aal2`.
+
 ## Seguridad de Tauri
 
 - La app usa una CSP estricta y la capability `core:default` solamente en la ventana `main`.
