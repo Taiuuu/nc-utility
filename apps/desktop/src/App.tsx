@@ -1,8 +1,16 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { AppInfo } from '@nc/shared';
 import { getAppInfo } from './lib/tauri';
 
-function App() {
+const DesignGallery = import.meta.env.DEV
+  ? lazy(() =>
+      import('./features/design-gallery/DesignGallery').then((module) => ({
+        default: module.DesignGallery,
+      })),
+    )
+  : null;
+
+function DesktopApp() {
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,7 +35,7 @@ function App() {
   }, []);
 
   return (
-    <main>
+    <main className="desktop-app">
       <h1>NC Utility</h1>
       {appInfo ? (
         <p>{appInfo.version}</p>
@@ -38,6 +46,22 @@ function App() {
       )}
     </main>
   );
+}
+
+function App() {
+  if (
+    import.meta.env.DEV &&
+    import.meta.env.VITE_SHOW_GALLERY === 'true' &&
+    DesignGallery !== null
+  ) {
+    return (
+      <Suspense fallback={<p role="status">Cargando galería...</p>}>
+        <DesignGallery />
+      </Suspense>
+    );
+  }
+
+  return <DesktopApp />;
 }
 
 export default App;

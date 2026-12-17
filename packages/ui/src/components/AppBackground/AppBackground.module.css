@@ -1,0 +1,10 @@
+.background {
+  min-height: 100vh;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 14% 12%, rgba(47, 123, 255, 0.19), transparent 34%),
+    radial-gradient(ellipse at 88% 18%, rgba(30, 106, 205, 0.12), transparent 31%),
+    radial-gradient(ellipse at 55% 100%, rgba(23, 71, 139, 0.13), transparent 42%),
+    var(--nc-bg-base);
+  color: var(--nc-text);
+}

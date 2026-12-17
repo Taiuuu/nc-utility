@@ -17,7 +17,7 @@ NC Utility es un software de optimización de PC Windows para Nico Opti (@nicoop
 
 ## Estructura del repositorio
 
-`E0` deja implementados los cimientos y los documentos. Las aplicaciones y el backend todavía no contienen implementación.
+`E0` deja implementados los cimientos y los documentos. La app de escritorio y el paquete compartido de UI avanzaron hasta E1.2; el resto de aplicaciones y el backend todavía no contienen implementación.
 
 ```text
 nc-utility/
@@ -25,7 +25,7 @@ nc-utility/
 │  ├─ copilot-instructions.md       # implementado
 │  └─ workflows/ci.yml              # implementado
 ├─ apps/
-│  ├─ desktop/                      # scaffold E1.1 implementado
+│  ├─ desktop/                      # scaffold E1.1 + galería de desarrollo E1.2
 │  ├─ admin/.gitkeep                # vacío; sin código
 │  └─ landing/.gitkeep              # vacío; sin código
 ├─ packages/
@@ -34,9 +34,9 @@ nc-utility/
 │  │  ├─ tsconfig.json              # implementado
 │  │  └─ src/index.ts               # scaffold implementado; sin lógica
 │  └─ ui/
-│     ├─ package.json               # implementado
-│     ├─ tsconfig.json              # implementado
-│     └─ src/index.ts               # scaffold implementado; sin UI
+│     ├─ package.json               # exports de código fuente y estilos
+│     ├─ tsconfig.json               # implementado
+│     └─ src/                       # design system glassmorphism E1.2
 ├─ supabase/.gitkeep                # vacío; sin configuración ni migraciones
 ├─ docs/
 │  ├─ architecture.md               # implementado
@@ -95,7 +95,7 @@ Registro público desactivado en Supabase Auth; un único usuario admin; MFA TOT
 
 ## Estado actual
 
-Etapa actual: E1.1 completada.
+Etapa actual: E1.2 completada.
 
 ### Decisiones tomadas
 
@@ -105,6 +105,7 @@ Formato para registrar decisiones: `- AAAA-MM-DD: decisión`.
 - 2026-12-17: App de escritorio identificada como `com.nicoopti.ncutility`, con CSP estricta y solo la capability `core:default`.
 - 2026-12-17: Rust usa Clippy con `unwrap_used` y `expect_used` prohibidos; el paquete usa Tauri 2 y el frontend React/TypeScript.
 - 2026-12-17: TypeScript 6.0.3 fijado para mantener compatibilidad con `typescript-eslint` 8.76.0.
+- 2026-12-17: `@nc/ui` usa CSS Modules y custom properties, se consume desde TypeScript fuente sin build y respeta accesibilidad, movimiento reducido y transparencia reducida.
 
 ## Acciones manuales del dueño previstas
 

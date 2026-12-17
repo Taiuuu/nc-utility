@@ -1,0 +1,44 @@
+.container {
+  display: grid;
+  gap: var(--nc-space-2);
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--nc-space-3);
+  color: var(--nc-text-secondary);
+  font-size: var(--nc-font-size-sm);
+}
+
+.root {
+  overflow: hidden;
+  height: 8px;
+  border-radius: var(--nc-radius-pill);
+  background: var(--nc-glass-border);
+}
+
+.fill {
+  display: block;
+  width: var(--nc-progress-value);
+  height: 100%;
+  border-radius: inherit;
+  transition: width var(--nc-duration-base) var(--nc-ease);
+}
+
+.accent {
+  background: linear-gradient(90deg, var(--nc-accent), var(--nc-accent-2));
+  box-shadow: 0 0 12px var(--nc-accent-glow);
+}
+
+.success {
+  background: var(--nc-success);
+}
+
+.warning {
+  background: var(--nc-warning);
+}
+
+.danger {
+  background: var(--nc-danger);
+}

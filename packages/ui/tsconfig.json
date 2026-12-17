@@ -1,4 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src"]
+  "compilerOptions": {
+    // Components and tests use the browser DOM APIs.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // Use Vite's native JSX transform.
+    "jsx": "react-jsx",
+    // Include matchers and Vitest globals used by the test setup.
+    "types": ["vitest/globals", "@testing-library/jest-dom"]
+  },
+  "include": ["src", "vitest.config.ts"]
 }

@@ -1,0 +1,54 @@
+.page {
+  min-height: 100vh;
+  padding: clamp(24px, 5vw, 64px);
+}
+
+.content {
+  display: grid;
+  width: min(100%, 1120px);
+  gap: var(--nc-space-6);
+  margin: 0 auto;
+}
+
+.header {
+  padding: var(--nc-space-4) 0;
+}
+
+.header h1 {
+  margin: var(--nc-space-2) 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: var(--nc-line-height-tight);
+}
+
+.header p {
+  margin: 0;
+  color: var(--nc-text-secondary);
+}
+
+.eyebrow {
+  color: var(--nc-accent-hover) !important;
+  font-size: var(--nc-font-size-xs);
+  font-weight: var(--nc-font-weight-bold);
+  letter-spacing: 0.12em;
+}
+
+.content h2 {
+  margin: 0 0 var(--nc-space-4);
+  font-size: var(--nc-font-size-lg);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nc-space-3);
+}
+
+.row + .row {
+  margin-top: var(--nc-space-4);
+}
+
+.progressList {
+  display: grid;
+  gap: var(--nc-space-4);
+}

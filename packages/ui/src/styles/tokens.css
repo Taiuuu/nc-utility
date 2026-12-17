@@ -1,0 +1,81 @@
+:root {
+  color-scheme: dark;
+
+  --nc-bg-base: #0b0f17;
+  --nc-bg-deep: #070a10;
+  --nc-bg-elevated: #121826;
+
+  --nc-glass-bg: rgba(255, 255, 255, 0.05);
+  --nc-glass-bg-strong: rgba(255, 255, 255, 0.09);
+  --nc-glass-border: rgba(255, 255, 255, 0.1);
+  --nc-glass-border-strong: rgba(255, 255, 255, 0.18);
+  --nc-glass-blur: 18px;
+  --nc-glass-highlight: rgba(255, 255, 255, 0.16);
+
+  --nc-accent: #2f7bff;
+  --nc-accent-hover: #4c8fff;
+  --nc-accent-soft: rgba(47, 123, 255, 0.18);
+  --nc-accent-glow: rgba(47, 123, 255, 0.45);
+  --nc-accent-2: #63d5ff;
+
+  --nc-text: #e8eef9;
+  --nc-text-secondary: #9aa7bd;
+  --nc-text-muted: #6b7790;
+  --nc-text-on-accent: #ffffff;
+
+  --nc-success: #35d39a;
+  --nc-success-soft: rgba(53, 211, 154, 0.16);
+  --nc-warning: #f5c451;
+  --nc-warning-soft: rgba(245, 196, 81, 0.16);
+  --nc-danger: #ff6376;
+  --nc-danger-soft: rgba(255, 99, 118, 0.16);
+
+  --nc-radius-sm: 6px;
+  --nc-radius-md: 10px;
+  --nc-radius-lg: 16px;
+  --nc-radius-xl: 24px;
+  --nc-radius-pill: 999px;
+
+  --nc-space-1: 4px;
+  --nc-space-2: 8px;
+  --nc-space-3: 12px;
+  --nc-space-4: 16px;
+  --nc-space-5: 20px;
+  --nc-space-6: 24px;
+  --nc-space-7: 28px;
+  --nc-space-8: 32px;
+
+  --nc-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
+  --nc-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.28);
+  --nc-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.38);
+  --nc-shadow-glow: 0 0 24px var(--nc-accent-glow);
+
+  --nc-font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --nc-font-size-xs: 0.75rem;
+  --nc-font-size-sm: 0.875rem;
+  --nc-font-size-md: 1rem;
+  --nc-font-size-lg: 1.125rem;
+  --nc-font-size-xl: 1.5rem;
+  --nc-font-size-2xl: 2rem;
+  --nc-font-weight-regular: 400;
+  --nc-font-weight-medium: 500;
+  --nc-font-weight-semibold: 600;
+  --nc-font-weight-bold: 700;
+  --nc-line-height-tight: 1.2;
+  --nc-line-height-normal: 1.5;
+
+  --nc-duration-fast: 140ms;
+  --nc-duration-base: 220ms;
+  --nc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --nc-glass-bg: #171d29;
+    --nc-glass-bg-strong: #202a3a;
+    --nc-glass-border: #394457;
+    --nc-glass-border-strong: #52617a;
+    --nc-glass-blur: 0px;
+    --nc-glass-highlight: #52617a;
+  }
+}

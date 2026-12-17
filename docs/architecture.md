@@ -31,11 +31,11 @@ El panel y la app se comunicarán con el backend. La app no leerá tablas direct
 El escritorio usa Tauri 2, Rust, React, TypeScript y Vite; el panel usa React, Vite y TypeScript; la landing usa Astro. El backend usa Supabase (Postgres, Auth + MFA, Edge Functions en TypeScript y RLS). El monorepo usa pnpm workspaces y comparte paquetes desde `packages/`.
 
 ```text
-apps/desktop/   App de escritorio (vacía en E0)
+apps/desktop/   App de escritorio (Tauri 2, React, TypeScript y Vite)
 apps/admin/     Panel de administración (vacío en E0)
 apps/landing/   Landing pública (vacía en E0)
 packages/shared Tipos, esquemas y constantes compartidas (solo scaffold en E0)
-packages/ui     Design system compartido (solo scaffold en E0)
+packages/ui     Design system de presentación compartido
 supabase/       Configuración y migraciones futuras (vacía en E0)
 docs/           Documentación del proyecto
 ```
@@ -43,3 +43,9 @@ docs/           Documentación del proyecto
 ## App de escritorio
 
 La app de escritorio vive en `apps/desktop` como paquete `@nc/desktop`. El flujo de datos para operaciones locales es `React -> src/lib/tauri.ts -> validación AppInfoSchema (Zod) -> comando Rust`. El frontend no llama a `invoke` fuera del wrapper de Tauri y Rust expone comandos registrados mediante `tauri::generate_handler!`.
+
+## Paquete de UI
+
+`packages/ui` se publica como `@nc/ui` y contiene exclusivamente presentación: tokens CSS custom properties, estilos globales, CSS Modules y componentes reutilizables sin lógica de negocio ni llamadas a Tauri o Supabase. Se consume desde `src/` mediante los exports del paquete, sin paso de build.
+
+`apps/desktop` consume esos componentes y estilos globales. La UI debe respetar foco de teclado, movimiento reducido y transparencia reducida. No sumar navegación, pantallas propias del producto, acceso al sistema ni acceso a datos al paquete compartido.

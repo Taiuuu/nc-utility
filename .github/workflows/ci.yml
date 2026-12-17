@@ -29,6 +29,8 @@ jobs:
         run: pnpm lint
       - name: Verificar tipos
         run: pnpm typecheck
+      - name: Ejecutar tests
+        run: pnpm test
       - name: Verificar formato
         run: pnpm format:check
 

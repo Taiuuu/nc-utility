@@ -2,7 +2,7 @@
 
 Software de optimización de PC Windows para Nico Opti. El proyecto contempla una app de escritorio, un panel privado de administración, una landing pública y un backend Supabase.
 
-**Estado:** E1.1 - scaffold de la app de escritorio preparado.
+**Estado:** E1.2 - design system compartido preparado.
 
 ## Requisitos
 
@@ -19,6 +19,7 @@ Software de optimización de PC Windows para Nico Opti. El proyecto contempla un
 pnpm install
 pnpm lint
 pnpm typecheck
+pnpm test
 pnpm format:check
 ```
 
@@ -29,6 +30,16 @@ pnpm --filter @nc/desktop tauri dev
 pnpm --filter @nc/desktop tauri build
 pnpm --filter @nc/desktop tauri build --debug --no-bundle
 ```
+
+## Galería de desarrollo
+
+En PowerShell, habilitá la galería para la sesión y ejecutá la app:
+
+```powershell
+$env:VITE_SHOW_GALLERY='true'; pnpm --filter @nc/desktop tauri dev
+```
+
+También podés usar `pnpm --filter @nc/desktop dev` y abrir `http://localhost:1420`. La galería solo está disponible en desarrollo. Más detalles en [docs/design-system.md](./docs/design-system.md).
 
 ## Documentación
 

@@ -4,7 +4,7 @@
 | ------ | -------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | E0     | Fundaciones: repo, monorepo, context, instrucciones, lint, CI                                            | Crear repo remoto              |
 | E1.1   | Scaffold Tauri 2 + React + TypeScript; configuración segura y CI Rust                                    | —                              |
-| E1.2   | Design system compartido                                                                                 | —                              |
+| E1.2   | ✅ Completada: design system compartido (tokens, estilos y componentes glassmorphism)                    | —                              |
 | E1.3   | Shell de la app de escritorio                                                                            | —                              |
 | E2     | Supabase base: proyecto, migraciones, RLS, seed de planes                                                | Crear proyecto, CLI login/link |
 | E3     | Licencias (servidor): Edge Functions + firma Ed25519 + tests                                             | Cargar secretos                |

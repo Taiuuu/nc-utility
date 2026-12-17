@@ -15,7 +15,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['apps/desktop/**/*.{ts,tsx}'],
+    files: ['apps/desktop/**/*.{ts,tsx}', 'packages/ui/**/*.{ts,tsx}'],
     plugins: {
       'react-hooks': reactHooks,
     },
