@@ -99,7 +99,9 @@ Etapa actual: E0 completada.
 
 ### Decisiones tomadas
 
-Formato para registrar decisiones: `- AAAA-MM-DD: decisión`. Todavía no hay decisiones registradas.
+Formato para registrar decisiones: `- AAAA-MM-DD: decisión`.
+
+- 2026-12-17: Escaneo de secretos en CI con CLI de gitleaks (no la action, que exige licencia).
 
 ## Acciones manuales del dueño previstas
 

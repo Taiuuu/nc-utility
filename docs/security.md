@@ -19,3 +19,4 @@ Cloudflare Access puede agregarse como protección opcional delante del panel.
 - Los tweaks declaran su nivel de riesgo y requieren backup previo y reversión.
 - El servidor nunca envía comandos arbitrarios a la app; solo operaciones de una lista blanca local.
 - El panel y la landing publican headers de seguridad, incluida una política CSP.
+- El escaneo de secretos en CI usa directamente el CLI de Gitleaks (MIT), con versión fijada y checksum SHA-256 verificado; se evita `gitleaks-action` porque exige licencia.

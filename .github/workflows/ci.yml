@@ -35,13 +35,23 @@ jobs:
   secrets:
     name: Escaneo de secretos
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GITLEAKS_VERSION: 8.30.1
     steps:
       - name: Descargar historial completo
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Instalar Gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          release_url="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "${release_url}/${archive}"
+          curl --fail --location --silent --show-error --output checksums.txt "${release_url}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep -F "  ${archive}" checksums.txt | sha256sum --check --strict
+          tar -xzf "$archive" gitleaks
+          chmod +x gitleaks
       - name: Escanear secretos
-        uses: gitleaks/gitleaks-action@v3
-        env:
-          GITLEAKS_ENABLE_COMMENTS: 'false'
-          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
+        run: ./gitleaks git --redact --no-banner --verbose
