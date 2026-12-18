@@ -9,8 +9,7 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>NC UTILITY · NICO OPTI</p>
-        <h1>Bienvenido a NC Utility</h1>
+        <h1>BIENVENIDO A NC UTILITY</h1>
         <p className={styles.subtitle}>Hacé que tu PC rinda al máximo.</p>
         <div className={styles.slogans} aria-label="Más FPS, menos input lag, Windows">
           <span>+ FPS</span>

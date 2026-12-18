@@ -19,7 +19,7 @@ export function SocialLinks() {
 
   return (
     <div className={styles.social}>
-      <p className={styles.heading}>Encontrá a Nico Opti</p>
+      <p className={styles.heading}>Seguime en mis redes</p>
       <div className={styles.list}>
         {socialLinks.map((link) => (
           <Button

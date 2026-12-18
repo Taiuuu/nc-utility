@@ -59,7 +59,7 @@ describe('AppShell', () => {
     renderApp('/unknown');
 
     expect(
-      await screen.findByRole('heading', { name: 'Bienvenido a NC Utility' }),
+      await screen.findByRole('heading', { name: 'BIENVENIDO A NC UTILITY' }),
     ).toBeInTheDocument();
   });
 

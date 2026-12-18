@@ -13,7 +13,6 @@ export function Sidebar() {
       <GlassPanel className={styles.panel} variant="elevated" padding="sm">
         <header className={styles.brand}>
           <BrandLogo alt="NC Utility" size="md" />
-          <p>Nico Opti</p>
         </header>
 
         <nav className={styles.navigation} aria-label="Navegación principal">
