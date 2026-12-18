@@ -10,6 +10,23 @@ permissions:
   contents: read
 
 jobs:
+  edge-functions:
+    name: Edge Functions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v7
+      - name: Instalar Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Verificar Edge Functions
+        run: deno check supabase/functions/_shared/*.ts supabase/functions/license-health/*.ts
+      - name: Ejecutar tests Edge Functions
+        run: deno test supabase/functions
+
   quality:
     name: Calidad
     runs-on: ubuntu-latest

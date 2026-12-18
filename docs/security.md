@@ -40,6 +40,15 @@ Cloudflare Access puede agregarse como protección opcional delante del panel.
 - `service_records` conserva el historial necesario del servicio y limita el tamaño de JSON y textos.
 - `tweak_packs` almacena contenido declarativo firmado, no comandos. La clave privada Ed25519 de packs es distinta de la clave de firma de tokens y permanece offline en la PC del dueño. La app verifica la firma y `manifest_sha256` con claves públicas embebidas/identificadas por `signing_key_id`. El contenido publicado es inmutable; se corrige publicando una versión nueva y retirando la anterior.
 
+## Criptografía de licencias
+
+- Las utilidades criptográficas de Edge Functions usan únicamente Web Crypto (`crypto.subtle` y `crypto.getRandomValues`). No se agregaron primitivas propias ni librerías criptográficas de terceros.
+- Los tests usan pares Ed25519 y peppers efímeros generados en memoria. No contienen claves reales, privadas ni peppers.
+- `LICENSE_KEY_PEPPER`, `LICENSE_SIGNING_PRIVATE_KEY` y `LICENSE_SIGNING_KEY_ID` son secretos de Supabase. La clave privada y el pepper no se escriben en el repositorio ni en logs.
+- Ante configuración inválida o ausente, las utilidades fallan cerradas y no incluyen valores secretos en los mensajes.
+- El generador local escribe secretos solamente en una carpeta externa al repositorio y jamás sobrescribe archivos existentes.
+- Los tokens se verifican por firma Ed25519 antes de confiar en sus claims; algoritmo, `kid`, vencimiento, emisor, audiencia, huella y esquema se validan estrictamente.
+
 ## Seguridad de Tauri
 
 - La app usa una CSP estricta y la capability `core:default` solamente en la ventana `main`.

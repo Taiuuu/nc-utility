@@ -99,7 +99,7 @@ Registro público desactivado en Supabase Auth; un único usuario admin; MFA TOT
 
 ## Estado actual
 
-Etapa actual: E2.3 completada; E2 (base de datos) completa. La siguiente etapa es E3 (Edge Functions de licencias).
+Etapa actual: E3.1 completada. E2 (base de datos) sigue completa y E3.2 queda pendiente.
 
 E1 se dividió en E1.1 (scaffold), E1.2 (design system), E1.3 (branding) y E1.4 (shell con navegación y links sociales). E2.1 agrega la configuración local de Supabase, las migraciones de admins, planes/features, auditoría y seed; E2.2 agrega customers, licenses y devices con RLS, permisos por columna y cupo transaccional; E2.3 agrega pc_specs, bookings, service_records y tweak_packs con sus constraints, RLS y permisos mínimos. Los originales de marca viven en `assets/branding/`, los derivados de UI en `packages/ui/src/assets/` y los íconos nativos en `apps/desktop/src-tauri/icons/`. La navegación vive en `apps/desktop/src/config/navigation.ts`; la apertura externa centralizada está en `apps/desktop/src/lib/external.ts`.
 
@@ -121,6 +121,9 @@ Formato para registrar decisiones: `- AAAA-MM-DD: decisión`.
 - 2026-12-18: E2.3 hace cumplir en la base la no superposición de turnos `requested` y `confirmed`; los horarios se guardan en UTC y los turnos solicitados también reservan el espacio.
 - 2026-12-18: Las specs de PC son snapshots inmutables; la app solo las envía con consentimiento explícito y al borrar un cliente sus snapshots se eliminan en cascada.
 - 2026-12-18: La firma de packs usa una clave Ed25519 privada offline, separada de la clave de tokens; el contenido publicado es inmutable y se corrige con una versión nueva más el retiro de la anterior.
+- 2026-12-18: E3.1 agregó contratos compartidos de licencias, HMAC-SHA256 con pepper, keys Crockford con checksum y tokens Ed25519 de 7 días atados a la huella. La clave pública se deriva de la privada y los secretos permanecen fuera del repo.
+- 2026-12-18: Los contratos compartidos usan imports `.ts`; Deno se usa para comprobar y probar Edge Functions en local y CI, no para iniciar Supabase local ni usar Docker.
+- 2026-12-18: `license-health` es el spike mínimo de empaquetado y no lee secretos.
 
 ## Acciones manuales del dueño previstas
 

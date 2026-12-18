@@ -2,11 +2,12 @@
 
 Software de optimización de PC Windows para Nico Opti. El proyecto contempla una app de escritorio, un panel privado de administración, una landing pública y un backend Supabase.
 
-**Estado:** E1.4 completada; shell de escritorio listo. La siguiente etapa es E2 (base de Supabase).
+**Estado:** E3.1 completada; contratos y criptografía de licencias listas. La siguiente etapa es E3.2.
 
 ## Requisitos
 
 - Node.js 20 o superior (LTS recomendado).
+- Deno 2.x para verificar y probar Edge Functions.
 - pnpm 12.29.0, fijado en `packageManager`.
 - Git.
 - Rust stable con target `x86_64-pc-windows-msvc`.
@@ -21,6 +22,19 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm format:check
+```
+
+## Edge Functions
+
+```powershell
+deno check supabase/functions/_shared/*.ts supabase/functions/license-health/*.ts
+deno test supabase/functions
+```
+
+El generador de secretos solo acepta una carpeta externa al repositorio y no se debe ejecutar con una carpeta real durante el desarrollo:
+
+```powershell
+node scripts/gen-licensing-secrets.mjs --test
 ```
 
 ## App de escritorio

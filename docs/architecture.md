@@ -57,3 +57,28 @@ La UI solicita abrir URLs únicamente mediante `src/lib/external.ts` (`openExter
 `packages/ui` se publica como `@nc/ui` y contiene exclusivamente presentación: tokens CSS custom properties, estilos globales, CSS Modules y componentes reutilizables sin lógica de negocio ni llamadas a Tauri o Supabase. Se consume desde `src/` mediante los exports del paquete, sin paso de build.
 
 `apps/desktop` consume esos componentes y estilos globales. La UI debe respetar foco de teclado, movimiento reducido y transparencia reducida. No sumar navegación, pantallas propias del producto, acceso al sistema ni acceso a datos al paquete compartido.
+
+## Contratos y Edge Functions
+
+`@nc/shared/licensing` contiene constantes, códigos de error, esquemas Zod y helpers puros de keys y claims. Es compartido por aplicaciones TypeScript y Edge Functions, sin APIs de Node ni de Deno y sin dependencias criptográficas externas.
+
+Los archivos de `packages/shared/src/licensing/` usan imports relativos con extensión `.ts` explícita. El paquete habilita `allowImportingTsExtensions`; el monorepo mantiene `noEmit` porque el código fuente se consume directamente.
+
+La estructura de servidor es:
+
+```text
+supabase/functions/
+├─ _shared/
+│  ├─ base64url.ts
+│  ├─ env.ts
+│  ├─ license-key.ts
+│  ├─ token.ts
+│  └─ http.ts
+└─ license-health/
+   ├─ index.ts
+   └─ deno.json
+```
+
+Las funciones usan Web Crypto estándar. `_shared` puede resolver `@nc/shared/licensing` mediante imports relativos al paquete y Zod mediante `npm:zod@4.6.7`, fijado a la misma versión que `@nc/shared`.
+
+`license-health` es una función mínima de prueba de empaquetado. No lee secretos ni expone configuración. Las funciones operativas se agregarán en E3.3–E3.5.

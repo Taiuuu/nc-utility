@@ -6,3 +6,5 @@ export const AppInfoSchema = z.object({
 });
 
 export type AppInfo = z.infer<typeof AppInfoSchema>;
+
+export * from './licensing/index.ts';
