@@ -45,6 +45,26 @@ const TABLES = [
     filter: 'id=eq.00000000-0000-0000-0000-000000000000',
     patch: { device_name: 'rls-smoke' },
   },
+  {
+    name: 'pc_specs',
+    filter: 'id=eq.00000000-0000-0000-0000-000000000000',
+    patch: { source: 'manual' },
+  },
+  {
+    name: 'bookings',
+    filter: 'id=eq.00000000-0000-0000-0000-000000000000',
+    patch: { status: 'confirmed' },
+  },
+  {
+    name: 'service_records',
+    filter: 'id=eq.00000000-0000-0000-0000-000000000000',
+    patch: { outcome: 'success' },
+  },
+  {
+    name: 'tweak_packs',
+    filter: 'id=eq.00000000-0000-0000-0000-000000000000',
+    patch: { status: 'published' },
+  },
 ];
 
 const results = [];

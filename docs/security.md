@@ -35,6 +35,10 @@ Cloudflare Access puede agregarse como protección opcional delante del panel.
 - `devices` no admite `INSERT` para `authenticated`; puede leer/borrar filas con AAL2 y actualizar únicamente `status` y `device_name`. Las Edge Functions hacen las altas desde el servidor.
 - `license_is_valid()` solo otorga `EXECUTE` a `service_role`, nunca a `anon` ni `authenticated`. El alta de licencias se reserva a Edge Functions porque generar `key_hash` requiere un pepper secreto del servidor; esto también limita el impacto de una sesión administrativa comprometida.
 - `devices` almacena huellas hasheadas y metadatos mínimos, pero no direcciones IP.
+- `pc_specs` conserva solo los datos de hardware y sistema necesarios para soporte y optimización; no se guardan IPs. Las specs enviadas desde la app requieren consentimiento explícito y su fecha queda registrada. Son snapshots inmutables; al borrar un cliente, sus snapshots se eliminan en cascada.
+- `bookings` guarda los datos mínimos de contacto y el horario solicitado. Los turnos `requested` reservan el horario igual que los confirmados; Turnstile y rate limit del formulario público se implementan en la Edge Function de E15. La disponibilidad se definirá en E13/E15.
+- `service_records` conserva el historial necesario del servicio y limita el tamaño de JSON y textos.
+- `tweak_packs` almacena contenido declarativo firmado, no comandos. La clave privada Ed25519 de packs es distinta de la clave de firma de tokens y permanece offline en la PC del dueño. La app verifica la firma y `manifest_sha256` con claves públicas embebidas/identificadas por `signing_key_id`. El contenido publicado es inmutable; se corrige publicando una versión nueva y retirando la anterior.
 
 ## Seguridad de Tauri
 

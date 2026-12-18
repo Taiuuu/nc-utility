@@ -22,6 +22,17 @@ La app recibe la key solo para activación; en el servidor se conserva hasheada 
 
 El panel no puede insertar licencias ni dispositivos directamente. La creación de licencias debe pasar por la Edge Function porque allí se calcula el hash con el pepper; los dispositivos se registran en la activación. `authenticated` solo puede actualizar las columnas administrativas autorizadas por RLS y los GRANT por columna.
 
+## Packs premium firmados
+
+Cada pack premium es un manifest declarativo que la app aplica únicamente mediante operaciones locales de una lista blanca; el servidor no envía comandos arbitrarios.
+
+- La firma Ed25519 de packs usa una clave privada distinta de la que firma tokens de licencia. La clave privada de packs se conserva exclusivamente en la PC del dueño, offline; nunca se carga en Supabase ni en una Edge Function.
+- Supabase almacena y sirve packs ya firmados. Una Edge Function valida la licencia y la feature requerida antes de entregarlos; la app no consulta las tablas directamente.
+- La app contiene la clave pública de verificación, valida la firma Ed25519 y calcula `manifest_sha256` antes de aceptar el contenido.
+- `signing_key_id` identifica la clave pública correspondiente y permite rotar claves sin confundir packs firmados por distintas claves.
+- Una vez publicado, el contenido y la firma son inmutables: el pack se ejecuta en las PCs de clientes y no puede cambiar en silencio. Para corregirlo, se publica una versión nueva y se retira la anterior (`withdrawn`).
+- Las transiciones permitidas son `draft → published → withdrawn`. Un borrador se puede editar o eliminar; los packs publicados o retirados no se pueden borrar.
+
 ## Estados, planes y features
 
 Estados de licencia: **activa**, **vencida**, **revocada** y **suspendida**.

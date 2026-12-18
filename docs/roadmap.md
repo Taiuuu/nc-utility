@@ -9,8 +9,9 @@
 | E1.4   | ✅ Completada: shell de escritorio con navegación, páginas placeholder y links sociales                  | —                                 |
 | E2.1   | ✅ Completada: admins, planes, features, auditoría, RLS y seed inicial                                   | Proyecto Supabase y CLI vinculada |
 | E2.2   | ✅ Completada: customers, licenses, devices, permisos por columna y cupo transaccional                   | —                                 |
-| E2.3   | Pendiente: pc_specs, bookings, service_records, tweak_packs                                              | —                                 |
-| E3     | Licencias (servidor): Edge Functions + firma Ed25519 + tests                                             | Cargar secretos                   |
+| E2.3   | ✅ Completada: pc_specs, bookings, service_records, tweak_packs y RLS                                    | —                                 |
+| E2     | ✅ Completada: base de datos E2.1–E2.3                                                                   | —                                 |
+| E3     | Siguiente: licencias (servidor), Edge Functions + firma Ed25519 + tests                                  | Cargar secretos                   |
 | E4     | Licencias (cliente): huella, almacenamiento seguro, verificación offline, pantalla de activación, gating | —                                 |
 | E5     | Admin: acceso (login, MFA, guardas de ruta, shell)                                                       | Crear usuario admin y MFA         |
 | E6     | Admin: licencias (generar, listar, revocar, extender, reset de dispositivos)                             | —                                 |
