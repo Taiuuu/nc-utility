@@ -30,6 +30,11 @@ Cloudflare Access puede agregarse como protección opcional delante del panel.
 - La clave publishable (o anon legacy) puede estar en clientes y se considera pública. La clave `secret`/`service_role` nunca sale de Edge Functions ni se configura en clientes, `.env.example` o el smoke test.
 - `config.toml` controla el entorno local. El registro y MFA del proyecto remoto se configuran en el Dashboard de Supabase.
 - En el proyecto remoto, deshabilitá el registro público y los proveedores OAuth; habilitá TOTP para enrollment y verification desde los ajustes de Auth del Dashboard. Mantener verification activa es necesario para obtener sesiones `aal2`.
+- `customers` solo admite las cuatro operaciones para `authenticated` con AAL2 (`is_admin()`); sus campos de contacto son mínimos y acotados.
+- `licenses` no admite `INSERT` para `authenticated`. El rol puede leer y borrar filas con AAL2, pero solo actualizar `customer_id`, `plan_id`, `status`, `duration_days`, `expires_at`, `max_devices`, `notes`, `revoked_at` y `revoked_reason`. No puede modificar `key_hash`, `key_hint`, identidad, fecha de emisión/activación, creador ni timestamps.
+- `devices` no admite `INSERT` para `authenticated`; puede leer/borrar filas con AAL2 y actualizar únicamente `status` y `device_name`. Las Edge Functions hacen las altas desde el servidor.
+- `license_is_valid()` solo otorga `EXECUTE` a `service_role`, nunca a `anon` ni `authenticated`. El alta de licencias se reserva a Edge Functions porque generar `key_hash` requiere un pepper secreto del servidor; esto también limita el impacto de una sesión administrativa comprometida.
+- `devices` almacena huellas hasheadas y metadatos mínimos, pero no direcciones IP.
 
 ## Seguridad de Tauri
 

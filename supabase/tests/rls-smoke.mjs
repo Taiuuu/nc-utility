@@ -30,6 +30,21 @@ const TABLES = [
     filter: 'id=eq.-1',
     patch: { action: 'rls-smoke' },
   },
+  {
+    name: 'customers',
+    filter: 'id=eq.00000000-0000-0000-0000-000000000000',
+    patch: { display_name: 'rls-smoke' },
+  },
+  {
+    name: 'licenses',
+    filter: 'id=eq.00000000-0000-0000-0000-000000000000',
+    patch: { notes: 'rls-smoke' },
+  },
+  {
+    name: 'devices',
+    filter: 'id=eq.00000000-0000-0000-0000-000000000000',
+    patch: { device_name: 'rls-smoke' },
+  },
 ];
 
 const results = [];
@@ -149,6 +164,11 @@ async function run() {
     method: 'POST',
     headers,
     body: JSON.stringify({}),
+  });
+  await expectDenied('POST rpc/license_is_valid', `${baseUrl}/rest/v1/rpc/license_is_valid`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ p_status: 'active', p_expires_at: null }),
   });
 
   log('RESULT | CASO                         | DETALLE');

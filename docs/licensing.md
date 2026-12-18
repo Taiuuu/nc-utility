@@ -11,6 +11,17 @@
 
 La app recibe la key solo para activación; en el servidor se conserva hasheada como `key_hash`. El token firmado permite validar offline sus datos. El licenciamiento del cliente es una barrera de disuasión: por eso, el contenido premium viaja en packs firmados y se descarga solo después de validar la licencia; no se incluye en el instalador.
 
+## Modelo de datos
+
+- `customers` guarda el nombre visible, canal y valor de contacto opcional, y notas administrativas acotadas. Se conserva solo la información mínima necesaria.
+- `licenses` referencia un plan y opcionalmente un cliente. Guarda `key_hash` (64 caracteres hexadecimales) y `key_hint` (últimos cuatro caracteres); el texto completo de la key nunca se persiste. La Edge Function calcula el hash con un pepper almacenado en sus secretos (E3).
+- `duration_days` copia la duración del plan al emitir la licencia. `NULL` indica duración ilimitada; `expires_at` se fija durante la primera activación cuando corresponde.
+- Los estados almacenados son `active`, `suspended` y `revoked`. **Vencida** es un estado derivado: `license_is_valid(status, expires_at)` devuelve verdadero solo para `active` sin vencimiento o con vencimiento futuro. No se persiste un estado `expired`.
+- `devices` registra la huella hasheada, estado y metadatos de versión; no guarda direcciones IP. La huella es única por licencia.
+- Un trigger bloquea la licencia al cambiar un dispositivo activo y comprueba su `max_devices`, incluidos los intentos de reactivación. Así serializa activaciones simultáneas.
+
+El panel no puede insertar licencias ni dispositivos directamente. La creación de licencias debe pasar por la Edge Function porque allí se calcula el hash con el pepper; los dispositivos se registran en la activación. `authenticated` solo puede actualizar las columnas administrativas autorizadas por RLS y los GRANT por columna.
+
 ## Estados, planes y features
 
 Estados de licencia: **activa**, **vencida**, **revocada** y **suspendida**.

@@ -8,7 +8,7 @@
 | E1.3   | ✅ Completada: branding (assets, íconos y componente `BrandLogo`)                                        | —                                 |
 | E1.4   | ✅ Completada: shell de escritorio con navegación, páginas placeholder y links sociales                  | —                                 |
 | E2.1   | ✅ Completada: admins, planes, features, auditoría, RLS y seed inicial                                   | Proyecto Supabase y CLI vinculada |
-| E2.2   | Pendiente: customers, licenses, devices                                                                  | —                                 |
+| E2.2   | ✅ Completada: customers, licenses, devices, permisos por columna y cupo transaccional                   | —                                 |
 | E2.3   | Pendiente: pc_specs, bookings, service_records, tweak_packs                                              | —                                 |
 | E3     | Licencias (servidor): Edge Functions + firma Ed25519 + tests                                             | Cargar secretos                   |
 | E4     | Licencias (cliente): huella, almacenamiento seguro, verificación offline, pantalla de activación, gating | —                                 |

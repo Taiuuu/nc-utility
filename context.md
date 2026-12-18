@@ -41,7 +41,7 @@ nc-utility/
 │  └─ branding/                     # originales de marca e ícono fuente
 ├─ supabase/
 │  ├─ config.toml                   # configuración local; registro deshabilitado y TOTP habilitado
-│  └─ migrations/                  # esquema E2.1: admins, planes, features, auditoría y seed
+│  └─ migrations/                  # esquema E2.1 y E2.2: admins, planes/features, auditoría y licencias
 ├─ docs/
 │  ├─ architecture.md               # implementado
 │  ├─ licensing.md                  # implementado
@@ -99,9 +99,9 @@ Registro público desactivado en Supabase Auth; un único usuario admin; MFA TOT
 
 ## Estado actual
 
-Etapa actual: E1.4 completada (cierra E1); E2.1 completada. E2 continúa con E2.2 y E2.3.
+Etapa actual: E1.4 completada (cierra E1); E2.1 y E2.2 completadas. E2.3 sigue pendiente.
 
-E1 se dividió en E1.1 (scaffold), E1.2 (design system), E1.3 (branding) y E1.4 (shell con navegación y links sociales). E2.1 agrega la configuración local de Supabase, las migraciones de admins, planes/features, auditoría y seed; E2.2 cubrirá customers, licenses y devices, y E2.3 cubrirá pc_specs, bookings, service_records y tweak_packs. Los originales de marca viven en `assets/branding/`, los derivados de UI en `packages/ui/src/assets/` y los íconos nativos en `apps/desktop/src-tauri/icons/`. La navegación vive en `apps/desktop/src/config/navigation.ts`; la apertura externa centralizada está en `apps/desktop/src/lib/external.ts`.
+E1 se dividió en E1.1 (scaffold), E1.2 (design system), E1.3 (branding) y E1.4 (shell con navegación y links sociales). E2.1 agrega la configuración local de Supabase, las migraciones de admins, planes/features, auditoría y seed; E2.2 agrega customers, licenses y devices con RLS, permisos por columna y cupo transaccional; E2.3 cubrirá pc_specs, bookings, service_records y tweak_packs. Los originales de marca viven en `assets/branding/`, los derivados de UI en `packages/ui/src/assets/` y los íconos nativos en `apps/desktop/src-tauri/icons/`. La navegación vive en `apps/desktop/src/config/navigation.ts`; la apertura externa centralizada está en `apps/desktop/src/lib/external.ts`.
 
 ### Decisiones tomadas
 
@@ -115,6 +115,9 @@ Formato para registrar decisiones: `- AAAA-MM-DD: decisión`.
 - 2026-12-17: El shell usa `react-router` con `createMemoryRouter`, `lucide-react` para íconos y `tauri-plugin-opener` con un scope que permite solo las URLs exactas de TikTok e Instagram; YouTube queda deshabilitado hasta que exista el canal.
 - 2026-12-17: E2.1 usa permisos deny-by-default en `public`; `is_admin()` exige AAL2; `audit_log` es append-only.
 - 2026-12-17: E2.1 deshabilita el registro público y habilita TOTP en configuración local; Auth remoto se configura desde el Dashboard. No se usa Docker ni Supabase local.
+- 2026-12-17: E2.2 calcula el hash de las keys solo en el servidor con pepper; `authenticated` no inserta licencias ni dispositivos y actualiza licencias solo por columnas permitidas.
+- 2026-12-17: El estado vencido de una licencia se deriva de `expires_at` mediante `license_is_valid()` y no se almacena.
+- 2026-12-17: El trigger de dispositivos bloquea la licencia para serializar altas activas y hacer cumplir `max_devices`; no se guardan direcciones IP.
 
 ## Acciones manuales del dueño previstas
 
