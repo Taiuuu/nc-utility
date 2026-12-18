@@ -190,6 +190,21 @@ async function run() {
     headers,
     body: JSON.stringify({ p_status: 'active', p_expires_at: null }),
   });
+  await expectDenied(
+    'POST rpc/activate_license_device',
+    `${baseUrl}/rest/v1/rpc/activate_license_device`,
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        p_key_hash: '0'.repeat(64),
+        p_fingerprint_hash: '0'.repeat(64),
+        p_device_name: null,
+        p_os_version: null,
+        p_app_version: null,
+      }),
+    },
+  );
 
   log('RESULT | CASO                         | DETALLE');
   log('--------|------------------------------|------------------------------');

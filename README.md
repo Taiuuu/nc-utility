@@ -2,7 +2,7 @@
 
 Software de optimización de PC Windows para Nico Opti. El proyecto contempla una app de escritorio, un panel privado de administración, una landing pública y un backend Supabase.
 
-**Estado:** E3.1 completada; contratos y criptografía de licencias listas. La siguiente etapa es E3.2.
+**Estado:** E3.3 completada; activación de licencias lista para la prueba manual E2E documentada. E3.4 y E3.5 siguen pendientes.
 
 ## Requisitos
 
@@ -36,6 +36,14 @@ El generador de secretos solo acepta una carpeta externa al repositorio y no se 
 ```powershell
 node scripts/gen-licensing-secrets.mjs --test
 ```
+
+Para crear una licencia temporal de desarrollo, usá una carpeta de secretos externa al repo. El comando pide permiso de lectura solo para esa carpeta, no tiene permisos de red ni escritura, muestra la key una sola vez por stderr y escribe únicamente SQL por stdout:
+
+```powershell
+pnpm dev:create-license -- --secrets-dir "$env:USERPROFILE\NC-Secrets\licensing" --plan gaming --days 7 --max-devices 1 --note e2e-test
+```
+
+No ejecutes este comando contra secretos reales fuera de una prueba manual controlada. La guía completa de activación, verificación y limpieza está en [docs/licensing.md](./docs/licensing.md#prueba-manual-de-punta-a-punta-seccion-73).
 
 ## App de escritorio
 

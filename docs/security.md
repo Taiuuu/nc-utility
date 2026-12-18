@@ -51,6 +51,9 @@ Cloudflare Access puede agregarse como protección opcional delante del panel.
 - `LICENSE_PUBLIC_KEYS` contiene únicamente claves públicas SPKI y `LICENSE_CURRENT_KEY_ID`; son material público versionado para validar tokens. Las rotaciones agregan claves públicas sin borrar las anteriores mientras puedan existir tokens válidos.
 - Los tokens se verifican por firma Ed25519 antes de confiar en sus claims; algoritmo, `kid`, vencimiento, emisor, audiencia, huella y esquema se validan estrictamente.
 - `license-health` permanece pública (`verify_jwt = false`) porque solo informa el estado de configuración, la versión de contratos, el `kid` vigente o una categoría de fallo. Nunca devuelve secretos, tokens de prueba, valores HMAC ni detalles de error; todas las respuestas usan `Cache-Control: no-store`.
+- `activate-license` también usa `verify_jwt = false`: es un endpoint público cuyo dato de autenticación es la key de licencia, que se valida localmente y nunca se registra. Las keys tienen 15 símbolos aleatorios Crockford, aproximadamente 75 bits de espacio, más un checksum. El límite de intentos se incorpora en E3.5; hasta entonces se devuelven errores genéricos y no se registran keys, hashes, huellas ni tokens.
+- El cliente de servicio de Edge Functions lee las claves actuales `SUPABASE_SECRET_KEYS` (JSON, usa `default`) y conserva compatibilidad con `SUPABASE_SERVICE_ROLE_KEY`; nunca se usa una clave privilegiada fuera de Edge Functions. `SUPABASE_URL` es la URL inyectada por Supabase.
+- Una activación exitosa agrega `license.activate` a `audit_log` con el id de licencia, el id de dispositivo, `new_device` y la versión de la app. Las activaciones fallidas no agregan auditoría. Ni la key, ni su HMAC ni la huella se incluyen en la auditoría. Los logs de la Edge Function son estructurados y solo registran evento, resultado y el id de licencia en éxito.
 
 ## Seguridad de Tauri
 

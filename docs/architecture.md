@@ -73,13 +73,21 @@ supabase/functions/
 │  ├─ env.ts
 │  ├─ health.ts
 │  ├─ license-key.ts
+│  ├─ supabase.ts
 │  ├─ token.ts
 │  └─ http.ts
-└─ license-health/
+├─ license-health/
+│  ├─ index.ts
+│  └─ deno.json
+└─ activate-license/
    ├─ index.ts
+   ├─ handler.ts
+   ├─ handler.test.ts
    └─ deno.json
 ```
 
 Las funciones usan Web Crypto estándar. `_shared` puede resolver `@nc/shared/licensing` mediante imports relativos al paquete y Zod mediante `npm:zod@4.6.7`, fijado a la misma versión que `@nc/shared`.
 
-`license-health` comprueba la carga de secretos, la firma y verificación de un token efímero, la correspondencia con la clave pública versionada y un HMAC de prueba. Es pública porque solo revela el estado acotado de configuración; nunca devuelve secretos ni errores internos. Las funciones operativas se agregarán en E3.3–E3.5.
+`license-health` comprueba la carga de secretos, la firma y verificación de un token efímero, la correspondencia con la clave pública versionada y un HMAC de prueba. `activate-license` inyecta la configuración, RPC, reloj y generador de UUID; valida el cuerpo, calcula el HMAC, llama a la función SQL transaccional y firma el grant. `_shared/supabase.ts` crea el cliente de servicio con la clave secreta actual o la variable heredada, solo en funciones Edge.
+
+La lógica transaccional y la auditoría de activación viven en `public.activate_license_device`; el handler no escribe tablas directamente. `scripts/dev/create-license.ts` es una utilidad temporal de desarrollo: lee el pepper desde una carpeta externa explícita y emite SQL por stdout, sin red ni escritura; la key se muestra una sola vez por stderr. Se reemplaza por el panel admin en E6.

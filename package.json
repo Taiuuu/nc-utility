@@ -15,7 +15,8 @@
     "db:smoke": "node supabase/tests/rls-smoke.mjs",
     "typecheck": "pnpm -r --if-present run typecheck",
     "test": "pnpm -r --if-present run test",
-    "licensing:keygen": "node scripts/gen-licensing-secrets.mjs"
+    "licensing:keygen": "node scripts/gen-licensing-secrets.mjs",
+    "dev:create-license": "deno run scripts/dev/create-license.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -88,6 +88,206 @@ Los tokens quedan atados a la PC y no contienen datos personales. La app renueva
 
 Los mensajes de error son genéricos y en español; no incluyen datos internos ni valores recibidos.
 
+### Endpoint `activate-license`
+
+`POST /functions/v1/activate-license` es público (`verify_jwt = false`): la key es la credencial de activación. La función valida el formato y checksum antes de consultar la base, calcula el HMAC con el pepper del servidor y delega la operación atómica en `public.activate_license_device`.
+
+El cuerpo JSON es estricto; no admite campos desconocidos:
+
+```json
+{
+  "licenseKey": "NC-XXXX-XXXX-XXXX-XXXX",
+  "fingerprintHash": "64 caracteres hexadecimales minúsculos",
+  "deviceName": "PC opcional",
+  "osVersion": "versión opcional",
+  "appVersion": "versión opcional"
+}
+```
+
+`licenseKey` admite hasta 64 caracteres; `fingerprintHash` debe ser exactamente 64 hexadecimales minúsculos. Los metadatos son opcionales: `deviceName` y `osVersion` admiten hasta 120 caracteres; `appVersion`, hasta 40. Se recortan, se eliminan caracteres de control y un valor vacío se convierte en `null`. El cuerpo completo está limitado a 4 KiB y requiere `Content-Type: application/json`.
+
+Una respuesta `200` cumple este contrato:
+
+```json
+{
+  "token": "<JWT EdDSA>",
+  "expiresAt": "2026-12-25T18:00:00.000Z",
+  "renewAfter": "2026-12-19T18:00:00.000Z",
+  "plan": { "code": "gaming", "name": "Gaming" },
+  "features": ["monitor.basic", "tweaks.gaming"],
+  "licenseExpiresAt": null
+}
+```
+
+`licenseExpiresAt` es el vencimiento de la licencia o `null`. El vencimiento efectivo del token es `min(iat + 7 días, licenseExpiresAt)` cuando la licencia tiene fecha de vencimiento; `expiresAt` representa ese límite y `renewAfter` no puede superarlo. El JWT incluye `sub` (licencia), `jti` nuevo, `iat`, `exp`, `dev` (huella hasheada), plan, features ordenadas, `lexp` y versión de contrato.
+
+| Resultado interno                      | Código HTTP / error        |
+| -------------------------------------- | -------------------------- |
+| Key inexistente                        | `401 INVALID_KEY`          |
+| Key con checksum o formato inválido    | `401 INVALID_KEY`          |
+| Licencia revocada                      | `403 LICENSE_REVOKED`      |
+| Licencia suspendida                    | `403 LICENSE_SUSPENDED`    |
+| Licencia vencida                       | `403 LICENSE_EXPIRED`      |
+| Dispositivo revocado                   | `403 DEVICE_REVOKED`       |
+| Cupo de dispositivos agotado           | `409 DEVICE_LIMIT_REACHED` |
+| Entrada inválida                       | `400 INVALID_REQUEST`      |
+| Método distinto de POST                | `405 METHOD_NOT_ALLOWED`   |
+| Cuerpo mayor a 4 KiB                   | `413 PAYLOAD_TOO_LARGE`    |
+| Error interno o respuesta RPC inválida | `500 INTERNAL`             |
+
+Los errores no contienen datos de licencia, keys, hashes, huellas, tokens ni detalles internos.
+
+#### Flujo y política de dispositivos
+
+```mermaid
+flowchart TD
+  A[POST: validar JSON, key y huella] --> B[HMAC de la key normalizada]
+  B --> C[RPC: bloquear la licencia y validar estado/vencimiento]
+  C --> D{Dispositivo con la misma huella}
+  D -->|Activo| E[Actualizar last_seen y metadatos presentes]
+  D -->|Revocado| X[DEVICE_REVOKED]
+  D -->|No existe| F{Hay cupo}
+  F -->|No| Y[DEVICE_LIMIT_REACHED]
+  F -->|Sí| G[Crear dispositivo]
+  E --> H[Iniciar duración solo en primera activación exitosa]
+  G --> H
+  H --> I[Auditar y devolver licencia/features]
+  I --> J[Firmar JWT con exp acotado al vencimiento]
+```
+
+La función SQL bloquea la fila de licencia para serializar altas concurrentes. La duración empieza después de resolver el dispositivo con éxito: fija `activated_at` una sola vez y calcula `expires_at` solo si hay `duration_days` y todavía no existe vencimiento. Si una activación falla por cupo, no se crea dispositivo, no se inicia el reloj y no se genera auditoría. Una reinstalación con la misma huella activa reutiliza el dispositivo y no consume cupo adicional; una huella revocada nunca se reactiva. `max_devices` cuenta solo dispositivos activos y el trigger de la tabla sigue siendo una protección adicional.
+
+### Prueba manual de punta a punta (sección 7.3)
+
+Hacé esta prueba después de desplegar la función. No pegues ni compartas la key completa ni el token. El comando de creación muestra la key una sola vez por `stderr`; guardala fuera del historial y del repositorio. Requiere `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, la CLI vinculada y una carpeta externa al repositorio que contenga `license-key-pepper.hex`.
+
+#### 1. Crear una licencia de prueba
+
+En PowerShell, cambiá la ruta por tu carpeta real de secretos. El permiso de Deno se limita a lectura de esa carpeta; el script no tiene permisos de red ni escritura. `--silent` evita que la salida de pnpm contamine el archivo SQL temporal:
+
+```powershell
+$secretsDir = Join-Path $env:USERPROFILE 'NC-Secrets\licensing'
+$sqlFile = Join-Path $env:TEMP ("nc-utility-e2e-" + [guid]::NewGuid().ToString('N') + '.sql')
+try {
+  pnpm --silent dev:create-license -- --secrets-dir "$secretsDir" --plan gaming --days 7 --max-devices 1 --note e2e-test 1> $sqlFile
+  if ($LASTEXITCODE -ne 0) { throw 'No se pudo generar el SQL de prueba.' }
+  supabase db query --linked --file $sqlFile
+  if ($LASTEXITCODE -ne 0) { throw 'No se pudo insertar la licencia de prueba.' }
+}
+finally {
+  Remove-Item -LiteralPath $sqlFile -ErrorAction SilentlyContinue
+}
+```
+
+Revisá que Supabase devuelva un `id` y un `key_hint`. Copiá la key que se mostró por `stderr` únicamente al portapapeles seguro de la prueba; el archivo temporal contiene solo el SQL con el hash y se borra al terminar. Si la CLI solicita la contraseña de la base, ingresala en la terminal; nunca la pegues en el chat.
+
+#### 2. Activar y decodificar solo los claims
+
+El siguiente bloque pide la key como entrada segura, genera una huella ficticia aleatoria y muestra el estado HTTP y los claims decodificados, nunca el JWT completo:
+
+```powershell
+$secureKey = Read-Host 'Pegá la key de prueba' -AsSecureString
+$keyPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureKey)
+try {
+  $licenseKey = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($keyPointer)
+}
+finally {
+  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($keyPointer)
+}
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$fingerprintBytes = New-Object byte[] 32
+$rng.GetBytes($fingerprintBytes)
+$fingerprint = -join ($fingerprintBytes | ForEach-Object { $_.ToString('x2') })
+$requestBody = @{ licenseKey = $licenseKey; fingerprintHash = $fingerprint; appVersion = 'e2e-test' } | ConvertTo-Json -Compress
+$grant = Invoke-RestMethod -Method Post -Uri "$env:SUPABASE_URL/functions/v1/activate-license" -Headers @{ apikey = $env:SUPABASE_PUBLISHABLE_KEY } -ContentType 'application/json' -Body $requestBody
+$parts = $grant.token.Split('.')
+$payload = $parts[1].Replace('-', '+').Replace('_', '/')
+switch ($payload.Length % 4) { 2 { $payload += '==' } 3 { $payload += '=' } }
+$claims = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($payload)) | ConvertFrom-Json
+Write-Output 'HTTP 200'
+$claims | ConvertTo-Json
+```
+
+Comprobá `sub`, `plan`, `features`, `dev`, `iat`, `exp` y `lexp`: `dev` debe coincidir con la huella ficticia y, para esta licencia de siete días, `exp` no puede exceder `lexp`. El token se decodifica para inspección, pero no se verifica su firma en este bloque.
+
+Definí esta ayuda para las llamadas posteriores: solo muestra el estado HTTP y el código, nunca el cuerpo exitoso ni el token:
+
+```powershell
+function Test-LicenseActivation {
+  param([string]$Key, [string]$DeviceFingerprint)
+  $json = @{ licenseKey = $Key; fingerprintHash = $DeviceFingerprint; appVersion = 'e2e-test' } | ConvertTo-Json -Compress
+  try {
+    $null = Invoke-RestMethod -Method Post -Uri "$env:SUPABASE_URL/functions/v1/activate-license" -Headers @{ apikey = $env:SUPABASE_PUBLISHABLE_KEY } -ContentType 'application/json' -Body $json
+    [pscustomobject]@{ HttpStatus = 200; Code = 'OK' }
+  }
+  catch {
+    $status = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
+    $code = 'UNKNOWN'
+    try { $code = ($_.ErrorDetails.Message | ConvertFrom-Json).error.code } catch {}
+    [pscustomobject]@{ HttpStatus = $status; Code = $code }
+  }
+}
+```
+
+#### 3. Reinstalación con la misma huella y cupo
+
+Repetí la solicitud con el mismo `$licenseKey` y `$fingerprint` del paso anterior; el resultado esperado es HTTP `200`:
+
+```powershell
+Test-LicenseActivation -Key $licenseKey -DeviceFingerprint $fingerprint
+```
+
+Consultá que siga habiendo un único dispositivo activo para la licencia:
+
+```powershell
+supabase db query --linked "select count(*) as active_devices from public.devices d join public.licenses l on l.id = d.license_id where l.notes = 'dev:e2e-test' and d.status = 'active';"
+```
+
+El conteo esperado es `1`.
+
+#### 4. Segunda huella y keys inválidas
+
+Generá otra huella aleatoria, actualizá `$fingerprint2` y probá el cupo. Se espera HTTP `409 DEVICE_LIMIT_REACHED`:
+
+```powershell
+$fingerprintBytes2 = New-Object byte[] 32
+$rng.GetBytes($fingerprintBytes2)
+$fingerprint2 = -join ($fingerprintBytes2 | ForEach-Object { $_.ToString('x2') })
+Test-LicenseActivation -Key $licenseKey -DeviceFingerprint $fingerprint2
+```
+
+Probá luego una key inventada con checksum válido y una mal escrita; ambas deben responder `401 INVALID_KEY`. Esta key de formato válido sirve para la primera llamada:
+
+```powershell
+$validUnknownKey = 'NC-0123-4567-89AB-CDE0'
+Test-LicenseActivation -Key $validUnknownKey -DeviceFingerprint $fingerprint
+Test-LicenseActivation -Key 'NC-0123-4567-89AB-CDE1' -DeviceFingerprint $fingerprint
+```
+
+Para la key mal escrita, cambiá el último carácter (checksum) de esa cadena. No se debe crear otro registro ni aparecer una key o huella en logs.
+
+#### 5. Revocación y limpieza
+
+Revocá la licencia de prueba y volvé a enviar la key original con la primera huella; se espera HTTP `403 LICENSE_REVOKED`:
+
+```powershell
+supabase db query --linked "update public.licenses set status = 'revoked', revoked_at = now() where notes = 'dev:e2e-test';"
+Test-LicenseActivation -Key $licenseKey -DeviceFingerprint $fingerprint
+```
+
+Después de verificar el rechazo, eliminá la licencia de prueba. Los dispositivos se borran en cascada; las filas append-only de auditoría permanecen:
+
+```powershell
+supabase db query --linked "delete from public.licenses where notes = 'dev:e2e-test';"
+$licenseKey = $null
+$requestBody = $null
+$grant = $null
+$claims = $null
+$secureKey = $null
+```
+
+En cada paso revisá el HTTP y el código de error, sin imprimir JWT ni key. Si el primer paso falla, verificá el despliegue, las variables públicas de la terminal y los nombres de secretos de Edge Functions; ante un `500`, revisá logs estructurados de la función sin copiar valores. Si difieren el vencimiento, el cupo, la reutilización o la revocación, frená la prueba y reportá el paso y el resultado sin incluir key, token, hashes ni huellas.
+
 ### Generación inicial, carga y respaldo
 
 La clave privada Ed25519, el pepper y el `keyId` se generan una sola vez por proyecto, fuera del repo y de carpetas sincronizadas. Desde la raíz del repo, indicá una carpeta local protegida y no sincronizada:

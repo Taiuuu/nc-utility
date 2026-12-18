@@ -50,7 +50,8 @@ export async function readJsonBody(
   if (request.method !== options.method) {
     return { ok: false, response: errorResponse(LICENSE_ERROR_CODES.METHOD_NOT_ALLOWED) };
   }
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
+  const mediaType = request.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
+  if (mediaType !== 'application/json') {
     return { ok: false, response: errorResponse(LICENSE_ERROR_CODES.INVALID_REQUEST) };
   }
   const contentLength = request.headers.get('content-length');

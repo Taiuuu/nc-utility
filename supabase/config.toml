@@ -417,3 +417,7 @@ enabled = true
 # This health spike is intentionally public to the publishable key. It reads no secrets.
 [functions.license-health]
 verify_jwt = false
+
+# Public activation authenticates with the license key; attempt limiting is added in E3.5.
+[functions.activate-license]
+verify_jwt = false

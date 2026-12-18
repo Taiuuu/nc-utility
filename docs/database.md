@@ -141,6 +141,14 @@ En `licenses`, `id`, `key_hash`, `key_hint`, `issued_at`, `activated_at`, `creat
 
 Las migraciones y las Edge Functions son código de servidor confiable; no se distribuye `service_role` a los clientes.
 
+### Activación atómica de licencias (E3.3)
+
+La migración `20261218211511_activate_license_device.sql` agrega únicamente `public.activate_license_device(p_key_hash, p_fingerprint_hash, p_device_name, p_os_version, p_app_version)`, que devuelve `jsonb`. Es `SECURITY INVOKER`, usa `search_path` vacío y valida los dos hashes hexadecimales antes de buscar la licencia. Bloquea la licencia con `FOR UPDATE`, aplica estados y vencimiento, reutiliza o inserta el dispositivo respetando `max_devices`, inicia `activated_at`/`expires_at` solo después de una activación exitosa y agrega auditoría sin key ni huella.
+
+Los resultados son `ok`, `invalid_key`, `revoked`, `suspended`, `expired`, `device_revoked` o `device_limit`. Solo `ok` devuelve el objeto de licencia (id, plan, nombre, features ordenadas y vencimiento) y los datos del dispositivo. `PUBLIC`, `anon` y `authenticated` no tienen `EXECUTE`; únicamente `service_role` puede invocarla. El endpoint de aplicación está documentado en [licensing.md](./licensing.md#endpoint-activate-license).
+
+`supabase/tests/activate-license-fn.sql` cubre 11 grupos de casos dentro de una transacción con `ROLLBACK`, incluyendo la fecha de primera activación, la reutilización de huella, límites, auditoría, hashes inválidos y permisos. Ejecutalo solo después de aplicar la migración.
+
 ## Datos de referencia
 
 El seed inicial crea estos códigos de feature: `monitor.basic`, `pc-profile.export`, `tweaks.office`, `tweaks.gaming`, `tweaks.advanced`, `packs.premium`, `tools.extras` y `before-after.report`.
@@ -149,7 +157,7 @@ Los planes iniciales, todos de duración ilimitada, son `free`, `office`, `gamin
 
 ## Prueba de humo RLS
 
-`pnpm db:smoke` usa solo `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` desde el entorno de la terminal. Acepta claves publishable `sb_publishable_` o la clave pública `anon` legacy; rechaza claves secret/service role. Sin sesión de usuario verifica lecturas y operaciones de escritura sobre las doce tablas, además de las RPC `is_admin` y `license_is_valid` (50 casos).
+`pnpm db:smoke` usa solo `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` desde el entorno de la terminal. Acepta claves publishable `sb_publishable_` o la clave pública `anon` legacy; rechaza claves secret/service role. Sin sesión de usuario verifica lecturas y operaciones de escritura sobre las doce tablas, además de las RPC `is_admin`, `license_is_valid` y `activate_license_device` (51 casos).
 
 Obtené el Project URL y la clave publishable (o anon) desde el Dashboard de Supabase, **Project Settings → API / API Keys**. En PowerShell, cargalas solo para esa sesión:
 

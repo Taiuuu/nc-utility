@@ -99,7 +99,7 @@ Registro público desactivado en Supabase Auth; un único usuario admin; MFA TOT
 
 ## Estado actual
 
-Etapa actual: E3.2 completada. E2 (base de datos) sigue completa.
+Etapa actual: E3.3 completada; queda pendiente la prueba manual de punta a punta del dueño. E2 (base de datos) sigue completa.
 
 E1 se dividió en E1.1 (scaffold), E1.2 (design system), E1.3 (branding) y E1.4 (shell con navegación y links sociales). E2.1 agrega la configuración local de Supabase, las migraciones de admins, planes/features, auditoría y seed; E2.2 agrega customers, licenses y devices con RLS, permisos por columna y cupo transaccional; E2.3 agrega pc_specs, bookings, service_records y tweak_packs con sus constraints, RLS y permisos mínimos. Los originales de marca viven en `assets/branding/`, los derivados de UI en `packages/ui/src/assets/` y los íconos nativos en `apps/desktop/src-tauri/icons/`. La navegación vive en `apps/desktop/src/config/navigation.ts`; la apertura externa centralizada está en `apps/desktop/src/lib/external.ts`.
 
@@ -125,6 +125,9 @@ Formato para registrar decisiones: `- AAAA-MM-DD: decisión`.
 - 2026-12-18: Los contratos compartidos usan imports `.ts`; Deno se usa para comprobar y probar Edge Functions en local y CI, no para iniciar Supabase local ni usar Docker.
 - 2026-12-18: E3.2 versiona la clave pública Ed25519 vigente `lic-26-12`; la función pública `license-health` valida configuración sin devolver secretos ni detalles internos.
 - 2026-12-18: Los secretos de licencias se respaldan en dos lugares: un gestor de contraseñas y una copia offline cifrada.
+- 2026-12-18: E3.3 implementa `activate_license_device` como operación SQL atómica y registra auditoría sin hashes ni huellas.
+- 2026-12-18: El vencimiento `exp` del token se limita al vencimiento real de la licencia; el reloj de duración comienza en la primera activación exitosa.
+- 2026-12-18: `scripts/dev/create-license.ts` es un generador temporal de SQL de licencias; su lectura del pepper se limita a una carpeta externa indicada por el operador.
 
 ## Acciones manuales del dueño previstas
 

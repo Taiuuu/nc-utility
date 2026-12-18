@@ -38,6 +38,16 @@ Deno.test('http rejects wrong method and content type', async () => {
   ) {
     throw new Error('wrong content type not rejected');
   }
+
+  const invalidMediaType = await readJsonBody(
+    new Request('http://localhost', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/jsonp' },
+      body: '{}',
+    }),
+    { method: 'POST', maxBytes: 1024 },
+  );
+  if (invalidMediaType.ok) throw new Error('application/jsonp was accepted as JSON');
 });
 
 Deno.test('http rejects oversized and invalid JSON bodies', async () => {
