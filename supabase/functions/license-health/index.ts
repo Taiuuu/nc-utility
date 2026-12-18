@@ -1,37 +1,10 @@
-import { LICENSE_TOKEN_VERSION } from '../../../packages/shared/src/licensing/index.ts';
+import { LICENSE_PUBLIC_KEYS } from '../../../packages/shared/src/licensing/index.ts';
+import { createLicenseHealthHandler } from '../_shared/health.ts';
 
-Deno.serve((request: Request) => {
-  if (request.method !== 'GET') {
-    return new Response(
-      JSON.stringify({
-        error: {
-          code: 'METHOD_NOT_ALLOWED',
-          message: 'Método no permitido.',
-        },
-      }),
-      {
-        status: 405,
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-store',
-          'X-Content-Type-Options': 'nosniff',
-        },
-      },
-    );
-  }
-
-  return new Response(
-    JSON.stringify({
-      ok: true,
-      contracts: String(LICENSE_TOKEN_VERSION),
-    }),
-    {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    },
-  );
-});
+Deno.serve(
+  createLicenseHealthHandler({
+    getEnv: (name) => Deno.env.get(name),
+    nowSeconds: () => Math.floor(Date.now() / 1000),
+    publicKeys: LICENSE_PUBLIC_KEYS,
+  }),
+);

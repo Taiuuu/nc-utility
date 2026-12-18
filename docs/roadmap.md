@@ -12,7 +12,7 @@
 | E2.3   | ✅ Completada: pc_specs, bookings, service_records, tweak_packs y RLS                                    | —                                 |
 | E2     | ✅ Completada: base de datos E2.1–E2.3                                                                   | —                                 |
 | E3.1   | ✅ Completada: contratos compartidos, Web Crypto, generador de secretos y spike de empaquetado           | Cargar secretos reales en E3.2    |
-| E3.2   | Próxima: carga local segura de secretos y verificación de configuración                                  | Cargar secretos                   |
+| E3.2   | ✅ Completada: secretos del servidor, clave pública versionada y verificación de configuración           | Respaldos y secretos verificados  |
 | E3.3   | Activación de licencias y registro de dispositivos                                                       | —                                 |
 | E3.4   | Renovación y desactivación de licencias                                                                  | —                                 |
 | E3.5   | Licencia de creación administrativa y protección de intentos                                             | Configurar panel admin            |

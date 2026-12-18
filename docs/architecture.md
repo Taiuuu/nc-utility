@@ -60,7 +60,7 @@ La UI solicita abrir URLs únicamente mediante `src/lib/external.ts` (`openExter
 
 ## Contratos y Edge Functions
 
-`@nc/shared/licensing` contiene constantes, códigos de error, esquemas Zod y helpers puros de keys y claims. Es compartido por aplicaciones TypeScript y Edge Functions, sin APIs de Node ni de Deno y sin dependencias criptográficas externas.
+`@nc/shared/licensing` contiene constantes, códigos de error, esquemas Zod, helpers puros de keys y claims y el registro público Ed25519 para verificar tokens. Es compartido por aplicaciones TypeScript y Edge Functions, sin APIs de Node ni de Deno y sin dependencias criptográficas externas.
 
 Los archivos de `packages/shared/src/licensing/` usan imports relativos con extensión `.ts` explícita. El paquete habilita `allowImportingTsExtensions`; el monorepo mantiene `noEmit` porque el código fuente se consume directamente.
 
@@ -71,6 +71,7 @@ supabase/functions/
 ├─ _shared/
 │  ├─ base64url.ts
 │  ├─ env.ts
+│  ├─ health.ts
 │  ├─ license-key.ts
 │  ├─ token.ts
 │  └─ http.ts
@@ -81,4 +82,4 @@ supabase/functions/
 
 Las funciones usan Web Crypto estándar. `_shared` puede resolver `@nc/shared/licensing` mediante imports relativos al paquete y Zod mediante `npm:zod@4.6.7`, fijado a la misma versión que `@nc/shared`.
 
-`license-health` es una función mínima de prueba de empaquetado. No lee secretos ni expone configuración. Las funciones operativas se agregarán en E3.3–E3.5.
+`license-health` comprueba la carga de secretos, la firma y verificación de un token efímero, la correspondencia con la clave pública versionada y un HMAC de prueba. Es pública porque solo revela el estado acotado de configuración; nunca devuelve secretos ni errores internos. Las funciones operativas se agregarán en E3.3–E3.5.

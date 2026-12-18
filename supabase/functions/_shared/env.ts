@@ -1,3 +1,5 @@
+import { LICENSE_KEY_ID_REGEX } from '../../../packages/shared/src/licensing/constants.ts';
+
 export interface LicensingConfig {
   pepper: Uint8Array;
   signingPrivateKeyB64: string;
@@ -24,7 +26,7 @@ export function loadLicensingConfig(getEnv: (name: string) => string | undefined
   }
 
   const keyId = getEnv('LICENSE_SIGNING_KEY_ID');
-  if (!keyId || keyId.length > 64 || !/^[a-z0-9._-]+$/.test(keyId)) {
+  if (!keyId || !LICENSE_KEY_ID_REGEX.test(keyId)) {
     throw new Error('Licensing configuration is missing or invalid');
   }
 

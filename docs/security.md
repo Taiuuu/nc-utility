@@ -13,6 +13,7 @@ Cloudflare Access puede agregarse como protección opcional delante del panel.
 ## Reglas globales
 
 - Los secretos se guardan solo en el servidor; `service_role` se usa únicamente en Edge Functions.
+- Los secretos de licencias se generan fuera del repo y de carpetas sincronizadas, se respaldan en un gestor de contraseñas y en una copia offline cifrada, y se cargan a Supabase desde archivo. Nunca se escriben como valores en argumentos de CLI, en Git o en logs.
 - RLS se activa en todas las tablas y no se crean políticas permisivas por defecto.
 - Turnstile protege los formularios públicos y se aplica rate limit a las operaciones expuestas.
 - El envío de especificaciones de PC requiere consentimiento.
@@ -47,7 +48,9 @@ Cloudflare Access puede agregarse como protección opcional delante del panel.
 - `LICENSE_KEY_PEPPER`, `LICENSE_SIGNING_PRIVATE_KEY` y `LICENSE_SIGNING_KEY_ID` son secretos de Supabase. La clave privada y el pepper no se escriben en el repositorio ni en logs.
 - Ante configuración inválida o ausente, las utilidades fallan cerradas y no incluyen valores secretos en los mensajes.
 - El generador local escribe secretos solamente en una carpeta externa al repositorio y jamás sobrescribe archivos existentes.
+- `LICENSE_PUBLIC_KEYS` contiene únicamente claves públicas SPKI y `LICENSE_CURRENT_KEY_ID`; son material público versionado para validar tokens. Las rotaciones agregan claves públicas sin borrar las anteriores mientras puedan existir tokens válidos.
 - Los tokens se verifican por firma Ed25519 antes de confiar en sus claims; algoritmo, `kid`, vencimiento, emisor, audiencia, huella y esquema se validan estrictamente.
+- `license-health` permanece pública (`verify_jwt = false`) porque solo informa el estado de configuración, la versión de contratos, el `kid` vigente o una categoría de fallo. Nunca devuelve secretos, tokens de prueba, valores HMAC ni detalles de error; todas las respuestas usan `Cache-Control: no-store`.
 
 ## Seguridad de Tauri
 

@@ -61,6 +61,12 @@ El token compacto usa `EdDSA` con header `{ "alg": "EdDSA", "typ": "JWT", "kid":
 
 Los tokens quedan atados a la PC y no contienen datos personales. La app renueva con el token, no con la key. La renovación se sugiere a partir de las 24 horas y el período sin internet es de 7 días. La app verifica el token con una clave pública embebida derivada de la privada del servidor.
 
+### Clave pública y diagnóstico
+
+`packages/shared/src/licensing/public-keys.ts` versiona el registro `keyId → clave pública SPKI Ed25519` y el `keyId` vigente. La clave pública es material público; la privada nunca se incorpora al repo.
+
+`GET /functions/v1/license-health` comprueba la configuración de Supabase, firma y verifica un token sintético efímero, compara la pública derivada con el registro del repo y ejecuta un HMAC de prueba. Responde `200` con `ok`, versión de contratos y `kid`, o `503` con una categoría genérica. No devuelve secretos, tokens ni mensajes internos. La función es pública (`verify_jwt = false`) porque solo expone el resultado acotado del diagnóstico y no permite firmar datos arbitrarios.
+
 ### Códigos de error
 
 | Código                 | HTTP |
@@ -82,11 +88,54 @@ Los tokens quedan atados a la PC y no contienen datos personales. La app renueva
 
 Los mensajes de error son genéricos y en español; no incluyen datos internos ni valores recibidos.
 
-### Respaldo y rotación
+### Generación inicial, carga y respaldo
 
-Respaldá la clave privada Ed25519 y el pepper en un gestor de contraseñas y en un respaldo seguro. Si se pierde la privada o el pepper, hay que rotar y reemitir las licencias.
+La clave privada Ed25519, el pepper y el `keyId` se generan una sola vez por proyecto, fuera del repo y de carpetas sincronizadas. Desde la raíz del repo, indicá una carpeta local protegida y no sincronizada:
 
-Para rotar la firma de tokens, asigná un nuevo `kid`, mantené temporalmente las claves públicas anteriores en la app y cambiá a la nueva clave privada en Supabase. Los tokens antiguos siguen siendo válidos solo hasta que expiren y solo si la app conoce también su clave pública. Nunca publiques la clave privada.
+```powershell
+$secretDir = Join-Path $env:USERPROFILE 'NC-Secrets\licensing-AAAA-MM'
+New-Item -ItemType Directory -Path $secretDir -Force | Out-Null
+pnpm licensing:keygen "$secretDir"
+```
+
+El generador crea `license-signing-private-key.b64`, `license-key-pepper.hex` y `license-signing-key-id.txt`; no sobrescribe archivos. Solo imprime el `keyId` y la clave pública SPKI en base64. Copiá únicamente esos datos públicos al repo. Nunca abras, pegues ni envíes el contenido de los archivos privados.
+
+Antes de cargar los secretos, respaldá los tres archivos en dos lugares independientes: una nota segura o adjuntos de un gestor de contraseñas y una copia offline cifrada (por ejemplo, un archivo 7-Zip con AES-256 en un pendrive). Verificá que ambos respaldos se puedan recuperar. Conservá la carpeta original hasta verificar los respaldos; nunca la agregues a Git.
+
+Para cargarlos, la CLI acepta `--env-file`. Este bloque crea temporalmente un archivo fuera del repo y lo elimina al terminar; no pongas valores secretos en argumentos ni los pegues en la terminal:
+
+```powershell
+$uploadEnv = Join-Path $secretDir 'supabase-upload.env'
+& {
+  $ErrorActionPreference = 'Stop'
+  try {
+    @(
+      "LICENSE_SIGNING_PRIVATE_KEY=$((Get-Content -LiteralPath (Join-Path $secretDir 'license-signing-private-key.b64') -Raw).Trim())"
+      "LICENSE_KEY_PEPPER=$((Get-Content -LiteralPath (Join-Path $secretDir 'license-key-pepper.hex') -Raw).Trim())"
+      "LICENSE_SIGNING_KEY_ID=$((Get-Content -LiteralPath (Join-Path $secretDir 'license-signing-key-id.txt') -Raw).Trim())"
+    ) | Set-Content -LiteralPath $uploadEnv -Encoding ascii
+    supabase secrets set --env-file "$uploadEnv"
+    if ($LASTEXITCODE -ne 0) { throw 'La carga de secretos falló.' }
+  }
+  finally {
+    if (Test-Path -LiteralPath $uploadEnv) {
+      Remove-Item -LiteralPath $uploadEnv -ErrorAction Stop
+    }
+  }
+}
+```
+
+Verificá la carga con `supabase secrets list`, comprobando solo los nombres de las tres variables; no compartas la salida. Si una carga falla, corregí la sesión/proyecto antes de continuar.
+
+### Rotación y pérdida o filtración
+
+Para rotar la firma, generá una nueva clave privada y un nuevo `keyId`, agregá la nueva pública a `LICENSE_PUBLIC_KEYS` y mantené las públicas anteriores mientras puedan existir tokens válidos. Actualizá juntos `LICENSE_SIGNING_PRIVATE_KEY` y `LICENSE_SIGNING_KEY_ID` en Supabase. La app debe incluir las públicas necesarias para verificar tokens emitidos durante la transición. La rotación de firma por sí sola no requiere cambiar el pepper; si ya hay licencias emitidas, conservá el pepper existente.
+
+Si se pierde el pepper, primero intentá restaurarlo desde un respaldo verificado. Sin el pepper original, los `key_hash` existentes no se pueden validar y hay que reemitir las keys. Si el pepper se filtra, rotalo y planificá la reemisión de las keys existentes.
+
+Si se pierde la clave privada, restaurala desde un respaldo verificado o generá otra, incorporá su pública y publicá una versión nueva de la app. Si se filtra, tratala como comprometida: detené su uso, rotá la firma y publicá una versión nueva con la clave pública confiable. Los tokens firmados por una clave filtrada no deben seguir considerándose confiables. No reutilices el mismo `keyId` para una clave distinta si ya se emitieron tokens con la anterior.
+
+La carga de secretos y el diagnóstico no crean licencias para clientes. La creación administrativa corresponde al panel de administración (E3.5 y E6).
 
 La clave privada usada para firmar packs en E10 es independiente de la clave de tokens: vive offline en la PC del dueño y no se carga en Supabase.
 

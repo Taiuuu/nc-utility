@@ -8,6 +8,8 @@ export const LICENSE_TOKEN_TTL_SECONDS = 604800;
 export const LICENSE_TOKEN_RENEW_AFTER_SECONDS = 86400;
 export const LICENSE_TOKEN_VERSION = 1;
 
+export const LICENSE_KEY_ID_REGEX = /^[a-z0-9._-]{1,64}$/;
+
 export const FINGERPRINT_HASH_REGEX = /^[0-9a-f]{64}$/;
 export const DEVICE_NAME_MAX_LENGTH = 120;
 export const OS_VERSION_MAX_LENGTH = 120;
