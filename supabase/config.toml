@@ -421,3 +421,10 @@ verify_jwt = false
 # Public activation authenticates with the license key; attempt limiting is added in E3.5.
 [functions.activate-license]
 verify_jwt = false
+
+# These public endpoints authenticate with a signed, device-bound license token.
+[functions.renew-license]
+verify_jwt = false
+
+[functions.deactivate-license]
+verify_jwt = false

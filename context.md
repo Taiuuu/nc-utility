@@ -99,7 +99,7 @@ Registro público desactivado en Supabase Auth; un único usuario admin; MFA TOT
 
 ## Estado actual
 
-Etapa actual: E3.3 completada; queda pendiente la prueba manual de punta a punta del dueño. E2 (base de datos) sigue completa.
+Etapa actual: E3.4 completada; E3.3 conserva pendiente la prueba manual de punta a punta del dueño. E2 (base de datos) sigue completa.
 
 E1 se dividió en E1.1 (scaffold), E1.2 (design system), E1.3 (branding) y E1.4 (shell con navegación y links sociales). E2.1 agrega la configuración local de Supabase, las migraciones de admins, planes/features, auditoría y seed; E2.2 agrega customers, licenses y devices con RLS, permisos por columna y cupo transaccional; E2.3 agrega pc_specs, bookings, service_records y tweak_packs con sus constraints, RLS y permisos mínimos. Los originales de marca viven en `assets/branding/`, los derivados de UI en `packages/ui/src/assets/` y los íconos nativos en `apps/desktop/src-tauri/icons/`. La navegación vive en `apps/desktop/src/config/navigation.ts`; la apertura externa centralizada está en `apps/desktop/src/lib/external.ts`.
 
@@ -128,6 +128,10 @@ Formato para registrar decisiones: `- AAAA-MM-DD: decisión`.
 - 2026-12-18: E3.3 implementa `activate_license_device` como operación SQL atómica y registra auditoría sin hashes ni huellas.
 - 2026-12-18: El vencimiento `exp` del token se limita al vencimiento real de la licencia; el reloj de duración comienza en la primera activación exitosa.
 - 2026-12-18: `scripts/dev/create-license.ts` es un generador temporal de SQL de licencias; su lectura del pepper se limita a una carpeta externa indicada por el operador.
+- 2026-12-18: E3.4 acepta tokens vencidos hasta 30 días para renovar o desactivar; la firma se verifica antes de aplicar la gracia.
+- 2026-12-18: E3.4 borra la fila del dispositivo al desactivar y limita a 3 desactivaciones exitosas por licencia en una ventana móvil de 30 días.
+- 2026-12-18: E3.4 no audita renovaciones; solo actualiza `last_seen_at` y, si llega, `app_version`.
+- 2026-12-18: La revocación y suspensión se aplican en la próxima renovación online; el token offline vigente puede durar hasta 7 días.
 
 ## Acciones manuales del dueño previstas
 

@@ -6,6 +6,7 @@ import {
 import {
   derivePublicVerifyKey,
   signLicenseToken,
+  TokenError,
   verifyLicenseToken,
   importSigningPrivateKey,
 } from './token.ts';
@@ -127,6 +128,62 @@ Deno.test('altered token, alg none, unknown kid, expiry and iat are rejected', a
     'future iat',
   );
   if (!header || !payload || !signature) throw new Error('unexpected compact token');
+});
+
+Deno.test('expiration grace accepts only signed tokens within the inclusive window', async () => {
+  const pair = await createPair();
+  const privateKey = await importSigningPrivateKey(
+    btoa(
+      String.fromCharCode(
+        ...new Uint8Array(await crypto.subtle.exportKey('pkcs8', pair.privateKey)),
+      ),
+    ),
+  );
+  const publicKey = await derivePublicVerifyKey(privateKey);
+  const expired = await signLicenseToken({
+    claims: claims({ exp: 1000 }),
+    privateKey,
+    keyId: 'lic-test',
+  });
+  const options = {
+    publicKeys: { 'lic-test': publicKey },
+    nowSeconds: 1000 + 300,
+    maxExpiredAgeSeconds: 300,
+  };
+  await verifyLicenseToken(expired, options);
+
+  let outsideGrace: unknown;
+  try {
+    await verifyLicenseToken(expired, { ...options, nowSeconds: 1301 });
+  } catch (error) {
+    outsideGrace = error;
+  }
+  if (!(outsideGrace instanceof TokenError) || outsideGrace.code !== 'TOKEN_EXPIRED') {
+    throw new Error('expired token outside grace did not return TOKEN_EXPIRED');
+  }
+
+  const [header, payload, signature] = expired.split('.');
+  if (!header || !payload || !signature) throw new Error('unexpected compact token');
+  const altered = `${header}.${payload}.${signature[0] === 'A' ? 'B' : 'A'}${signature.slice(1)}`;
+  let invalidSignature: unknown;
+  try {
+    await verifyLicenseToken(altered, options);
+  } catch (error) {
+    invalidSignature = error;
+  }
+  if (!(invalidSignature instanceof TokenError) || invalidSignature.code !== 'TOKEN_INVALID') {
+    throw new Error('invalid signature within grace was not rejected first');
+  }
+
+  let defaultExpired: unknown;
+  try {
+    await verifyLicenseToken(expired, { publicKeys: options.publicKeys, nowSeconds: 1001 });
+  } catch (error) {
+    defaultExpired = error;
+  }
+  if (!(defaultExpired instanceof TokenError) || defaultExpired.code !== 'TOKEN_EXPIRED') {
+    throw new Error('default verification accepted an expired token');
+  }
 });
 
 Deno.test('issuer audience and fingerprint mismatches are rejected', async () => {

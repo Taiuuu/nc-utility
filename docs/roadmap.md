@@ -14,8 +14,8 @@
 | E3.1   | ✅ Completada: contratos compartidos, Web Crypto, generador de secretos y spike de empaquetado           | Cargar secretos reales en E3.2    |
 | E3.2   | ✅ Completada: secretos del servidor, clave pública versionada y verificación de configuración           | Respaldos y secretos verificados  |
 | E3.3   | ✅ Completada: activación atómica, endpoint, script de prueba y guía E2E (pendiente de prueba manual)    | Ejecutar prueba manual E2E        |
-| E3.4   | Renovación y desactivación de licencias                                                                  | —                                 |
-| E3.5   | Licencia de creación administrativa y protección de intentos                                             | Configurar panel admin            |
+| E3.4   | ✅ Completada: renovación y desactivación de licencias, gracia de 30 días y cupo de desactivaciones      | Prueba manual E2E del dueño       |
+| E3.5   | `admin-create-license` y límite de intentos de activación                                                | Configurar panel admin            |
 | E4     | Licencias (cliente): huella, almacenamiento seguro, verificación offline, pantalla de activación, gating | —                                 |
 | E5     | Admin: acceso (login, MFA, guardas de ruta, shell)                                                       | Crear usuario admin y MFA         |
 | E6     | Admin: licencias (generar, listar, revocar, extender, reset de dispositivos)                             | —                                 |

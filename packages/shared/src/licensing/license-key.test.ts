@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ActivateRequestSchema,
+  DeactivateResponseSchema,
   DeactivateRequestSchema,
   LICENSE_ERROR_CODES,
   LICENSE_ERROR_HTTP_STATUS,
@@ -106,6 +107,15 @@ describe('licensing schemas', () => {
     };
     expect(LicenseTokenClaimsSchema.safeParse(claims).success).toBe(true);
     expect(LicenseTokenClaimsSchema.safeParse({ ...claims, extra: true }).success).toBe(false);
+  });
+
+  it('validates deactivation responses strictly', () => {
+    expect(DeactivateResponseSchema.safeParse({ deactivated: true }).success).toBe(true);
+    expect(DeactivateResponseSchema.safeParse({ deactivated: false }).success).toBe(true);
+    expect(DeactivateResponseSchema.safeParse({ deactivated: false, extra: true }).success).toBe(
+      false,
+    );
+    expect(DeactivateResponseSchema.safeParse({ deactivated: 'false' }).success).toBe(false);
   });
 
   it('maps every error code to HTTP status', () => {

@@ -1,4 +1,3 @@
-import type { ZodType } from 'zod';
 import {
   LICENSE_ERROR_HTTP_STATUS,
   LICENSE_ERROR_CODES,
@@ -29,7 +28,9 @@ export function errorResponse(code: LicenseErrorCode, message?: string): Respons
     LICENSE_EXPIRED: 'La licencia venció.',
     DEVICE_LIMIT_REACHED: 'Se alcanzó el límite de dispositivos.',
     DEVICE_REVOKED: 'El dispositivo fue revocado.',
+    DEVICE_NOT_ACTIVATED: 'El dispositivo no está activado.',
     TOKEN_INVALID: 'El token no es válido.',
+    TOKEN_EXPIRED: 'El token venció.',
     RATE_LIMITED: 'Demasiados intentos. Probá nuevamente más tarde.',
     UNAUTHORIZED: 'No autorizado.',
     FORBIDDEN: 'Acceso denegado.',
@@ -41,6 +42,19 @@ export function errorResponse(code: LicenseErrorCode, message?: string): Respons
       message: message ?? defaultMessages[code],
     },
   });
+}
+
+export function cleanOptional(value: string | undefined, maxLength: number): string | null {
+  if (value === undefined) return null;
+  const cleaned = [...value]
+    .filter((character) => {
+      const codePoint = character.codePointAt(0) ?? 0;
+      return !(codePoint <= 31 || (codePoint >= 127 && codePoint <= 159));
+    })
+    .join('')
+    .trim()
+    .slice(0, maxLength);
+  return cleaned.length > 0 ? cleaned : null;
 }
 
 export async function readJsonBody(
@@ -75,7 +89,9 @@ export async function readJsonBody(
 }
 
 export function parseBody<T>(
-  schema: ZodType<T>,
+  schema: {
+    safeParse: (data: unknown) => { success: true; data: T } | { success: false };
+  },
   data: unknown,
 ): { ok: true; data: T } | { ok: false; response: Response } {
   const parsed = schema.safeParse(data);

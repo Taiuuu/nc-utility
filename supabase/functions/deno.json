@@ -2,6 +2,7 @@
   "nodeModulesDir": "auto",
   "imports": {
     "@nc/shared/licensing": "../../packages/shared/src/licensing/index.ts",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.57.4",
     "zod": "npm:zod@4.6.7"
   }
 }

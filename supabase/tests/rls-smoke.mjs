@@ -205,6 +205,31 @@ async function run() {
       }),
     },
   );
+  await expectDenied(
+    'POST rpc/renew_license_device',
+    `${baseUrl}/rest/v1/rpc/renew_license_device`,
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        p_license_id: '00000000-0000-4000-8000-000000000000',
+        p_fingerprint_hash: '0'.repeat(64),
+        p_app_version: null,
+      }),
+    },
+  );
+  await expectDenied(
+    'POST rpc/deactivate_license_device',
+    `${baseUrl}/rest/v1/rpc/deactivate_license_device`,
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        p_license_id: '00000000-0000-4000-8000-000000000000',
+        p_fingerprint_hash: '0'.repeat(64),
+      }),
+    },
+  );
 
   log('RESULT | CASO                         | DETALLE');
   log('--------|------------------------------|------------------------------');

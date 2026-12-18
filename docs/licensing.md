@@ -7,7 +7,7 @@
 3. La función valida el hash de la key, el estado, el vencimiento y el cupo de dispositivos; luego registra el dispositivo.
 4. Devuelve un token Ed25519 con plan, features, vencimiento y huella.
 5. La app verifica el token offline con la clave pública embebida y lo guarda cifrado con DPAPI.
-6. La app renueva periódicamente el token mediante `validate-license`. Si no puede conectarse, dispone de una gracia offline de 7 días.
+6. La app renueva periódicamente el token mediante `renew-license`, aproximadamente cada 24 horas. Si no puede conectarse, dispone de hasta 7 días offline.
 
 La app recibe la key solo para activación; en el servidor se conserva hasheada como `key_hash`. El token firmado permite validar offline sus datos. El licenciamiento del cliente es una barrera de disuasión: por eso, el contenido premium viaja en packs firmados y se descarga solo después de validar la licencia; no se incluye en el instalador.
 
@@ -80,7 +80,9 @@ Los tokens quedan atados a la PC y no contienen datos personales. La app renueva
 | `LICENSE_EXPIRED`      | 403  |
 | `DEVICE_LIMIT_REACHED` | 409  |
 | `DEVICE_REVOKED`       | 403  |
+| `DEVICE_NOT_ACTIVATED` | 403  |
 | `TOKEN_INVALID`        | 401  |
+| `TOKEN_EXPIRED`        | 401  |
 | `RATE_LIMITED`         | 429  |
 | `UNAUTHORIZED`         | 401  |
 | `FORBIDDEN`            | 403  |
@@ -156,6 +158,39 @@ flowchart TD
 ```
 
 La función SQL bloquea la fila de licencia para serializar altas concurrentes. La duración empieza después de resolver el dispositivo con éxito: fija `activated_at` una sola vez y calcula `expires_at` solo si hay `duration_days` y todavía no existe vencimiento. Si una activación falla por cupo, no se crea dispositivo, no se inicia el reloj y no se genera auditoría. Una reinstalación con la misma huella activa reutiliza el dispositivo y no consume cupo adicional; una huella revocada nunca se reactiva. `max_devices` cuenta solo dispositivos activos y el trigger de la tabla sigue siendo una protección adicional.
+
+### Ciclo de vida y renovación del token (E3.4)
+
+| Momento                               | Comportamiento                                                                                                                                                                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Activación                            | `activate-license` valida la key y emite un token Ed25519 ligado a la huella. `exp` no supera 7 días ni el vencimiento de la licencia.                                                                                                      |
+| Renovación, aproximadamente cada 24 h | `renew-license` verifica firma y claims, revalida licencia y dispositivo en la base y emite un token con `jti` nuevo, plan/features actuales y `exp = min(ahora + 7 días, vencimiento de licencia)`.                                        |
+| Token vencido                         | Se puede renovar hasta 30 días después de `exp`, pero solo si la licencia sigue vigente y el dispositivo continúa activo. La gracia permite renovar; no extiende la licencia ni la validez offline del token.                               |
+| Más de 30 días desde `exp`            | El servidor responde `401 TOKEN_EXPIRED`; la app debe pedir que se vuelva a ingresar la key para activar otra vez. Si la licencia también venció, fue revocada o está suspendida, primero hace falta resolver esa condición administrativa. |
+
+| Acción                                  | Cuerpo JSON estricto                                                            | Respuesta exitosa                                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `POST /functions/v1/renew-license`      | `{ "token": "<JWT>", "fingerprintHash": "<64 hex>", "appVersion": "opcional" }` | El mismo contrato `LicenseGrantResponseSchema` de la activación: token nuevo, fechas, plan y features vigentes. |
+| `POST /functions/v1/deactivate-license` | `{ "token": "<JWT>", "fingerprintHash": "<64 hex>" }`                           | `{ "deactivated": true }`; si ya no existía el dispositivo, `{ "deactivated": false }`.                         |
+
+Ambos endpoints son públicos con `verify_jwt = false`: el token firmado es la autenticación. Aceptan solo `POST`, `Content-Type: application/json`, JSON estricto y cuerpos de hasta 4 KiB. No devuelven detalles internos ni registran token, key, huella o hashes.
+
+| Error                                                       | HTTP | Renovación                                                                         | Desactivación                                       |
+| ----------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `INVALID_REQUEST`                                           | 400  | Cuerpo o campos inválidos                                                          | Cuerpo o campos inválidos                           |
+| `METHOD_NOT_ALLOWED`                                        | 405  | Método distinto de POST                                                            | Método distinto de POST                             |
+| `PAYLOAD_TOO_LARGE`                                         | 413  | Cuerpo mayor a 4 KiB                                                               | Cuerpo mayor a 4 KiB                                |
+| `TOKEN_INVALID`                                             | 401  | Firma, formato, claims, emisor, audiencia o huella inválidos; licencia inexistente | Igual; licencia inexistente                         |
+| `TOKEN_EXPIRED`                                             | 401  | Superó la gracia de 30 días                                                        | Superó la gracia de 30 días                         |
+| `LICENSE_REVOKED` / `LICENSE_SUSPENDED` / `LICENSE_EXPIRED` | 403  | La base rechaza la licencia                                                        | No bloquea la baja del dispositivo                  |
+| `DEVICE_NOT_ACTIVATED`                                      | 403  | No existe ese dispositivo activo                                                   | No aplica                                           |
+| `DEVICE_REVOKED`                                            | 403  | El dispositivo fue revocado                                                        | No aplica                                           |
+| `RATE_LIMITED`                                              | 429  | No aplica                                                                          | Se alcanzaron 3 desactivaciones exitosas en 30 días |
+| `INTERNAL`                                                  | 500  | Error interno o respuesta RPC inválida                                             | Error interno o respuesta RPC inválida              |
+
+La revocación o suspensión se hacen efectivas en la próxima renovación online. Como los tokens duran hasta 7 días, una PC desconectada puede seguir usando los claims firmados hasta que venza ese token; al volver a conectarse, el rechazo es inmediato. La renovación actualiza `last_seen_at` y, si llega, `app_version`, pero no agrega auditoría: evita una fila diaria por cliente y el crecimiento innecesario de la base gratuita.
+
+Desactivar borra la fila de `devices` y libera el cupo para una activación posterior con la key. Se permiten como máximo 3 desactivaciones por licencia en cualquier ventana móvil de 30 días. La cuarta devuelve `429 RATE_LIMITED` sin borrar el dispositivo. Para liberar un cupo administrativamente, el dueño puede borrar el dispositivo desde el panel; la desactivación también funciona para licencias vencidas, suspendidas o revocadas.
 
 ### Prueba manual de punta a punta (sección 7.3)
 
@@ -346,3 +381,32 @@ Estados de licencia: **activa**, **vencida**, **revocada** y **suspendida**.
 Los planes iniciales editables en la base son `free` (**Gratuito**), `office` (**Oficina**), `gaming` (**Gaming**) y `gaming-plus` (**Gaming Plus**). En esta etapa todos tienen duración ilimitada; el modo gratuito incluye monitor básico y ficha de PC/exportación.
 
 Las features iniciales son `monitor.basic`, `pc-profile.export`, `tweaks.office`, `tweaks.gaming`, `tweaks.advanced`, `packs.premium`, `tools.extras` y `before-after.report`. Los planes de pago acumulan las funciones del nivel anterior y suman las de su categoría; `gaming-plus` incluye todas. Los planes y las relaciones con features son editables desde el panel admin.
+
+### Prueba E2E de renovación y desactivación
+
+Después de aplicar la migración y desplegar `renew-license` y `deactivate-license`, creá una licencia temporal con `pnpm dev:create-license -- --secrets-dir <carpeta-externa> --plan gaming --days 7 --max-devices 1 --note e2e-test`, siguiendo el procedimiento seguro de la sección anterior. El script aplica `dev:` a la nota (`dev:e2e-test`). No ejecutes el generador con secretos reales en una sesión automatizada ni guardes la key en el repositorio.
+
+En una terminal PowerShell, cargá `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` y pedí la key sin escribirla en el historial:
+
+```powershell
+$secureKey = Read-Host 'Key de la licencia temporal' -AsSecureString
+$keyPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureKey)
+try {
+  $env:NC_TEST_LICENSE_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($keyPointer)
+}
+finally {
+  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($keyPointer)
+}
+pnpm dev:e2e-licensing
+$env:NC_TEST_LICENSE_KEY = $null
+```
+
+El script usa solo `fetch` y `readline` de Node, no escribe archivos ni ejecuta solicitudes fuera de Supabase. Verifica activación, renovación, firma y huella, cupo, desactivación idempotente, liberación del dispositivo, límite de desactivaciones y revocación. Imprime resultados HTTP/códigos y claims no sensibles; nunca muestra la key, tokens completos ni huellas. Se detiene en el primer fallo.
+
+En la pausa interactiva, ejecutá la sentencia de revocación que imprime el script desde otra terminal vinculada y confirmá con Enter. Luego el script comprueba `LICENSE_REVOKED` e imprime la sentencia de limpieza. Ejecutala manualmente:
+
+```powershell
+supabase db query --linked "delete from public.licenses where notes like 'dev:e2e%';"
+```
+
+El E2E no debe ejecutarse contra licencias reales. Si se interrumpe antes de la limpieza, eliminá manualmente únicamente la licencia de prueba `dev:e2e%` una vez terminado el diagnóstico.

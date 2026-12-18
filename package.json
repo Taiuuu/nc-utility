@@ -16,7 +16,8 @@
     "typecheck": "pnpm -r --if-present run typecheck",
     "test": "pnpm -r --if-present run test",
     "licensing:keygen": "node scripts/gen-licensing-secrets.mjs",
-    "dev:create-license": "deno run scripts/dev/create-license.ts"
+    "dev:create-license": "deno run scripts/dev/create-license.ts",
+    "dev:e2e-licensing": "node scripts/dev/e2e-licensing.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

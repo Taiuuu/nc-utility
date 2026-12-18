@@ -1,4 +1,4 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
+import { createClient } from '@supabase/supabase-js';
 
 export interface ActivationRpcClient {
   rpc(
@@ -9,6 +9,21 @@ export interface ActivationRpcClient {
       p_device_name: string | null;
       p_os_version: string | null;
       p_app_version: string | null;
+    },
+  ): PromiseLike<{ data: unknown; error: unknown }>;
+  rpc(
+    functionName: 'renew_license_device',
+    args: {
+      p_license_id: string;
+      p_fingerprint_hash: string;
+      p_app_version: string | null;
+    },
+  ): PromiseLike<{ data: unknown; error: unknown }>;
+  rpc(
+    functionName: 'deactivate_license_device',
+    args: {
+      p_license_id: string;
+      p_fingerprint_hash: string;
     },
   ): PromiseLike<{ data: unknown; error: unknown }>;
 }

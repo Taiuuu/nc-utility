@@ -7,10 +7,13 @@ import {
 import { decodeBase64Url, decodeText, encodeBase64Url, encodeText } from './base64url.ts';
 
 export class TokenError extends Error {
-  constructor(message: string) {
+  constructor(message: string, code: 'TOKEN_INVALID' | 'TOKEN_EXPIRED' = 'TOKEN_INVALID') {
     super(message);
     this.name = 'TokenError';
+    this.code = code;
   }
+
+  readonly code: 'TOKEN_INVALID' | 'TOKEN_EXPIRED';
 }
 
 export async function importSigningPrivateKey(pkcs8B64: string): Promise<CryptoKey> {
@@ -68,8 +71,13 @@ export async function verifyLicenseToken(
     publicKeys: Record<string, CryptoKey>;
     nowSeconds: number;
     expectedFingerprint?: string;
+    maxExpiredAgeSeconds?: number;
   },
 ): Promise<LicenseTokenClaims> {
+  const maxExpiredAgeSeconds = options.maxExpiredAgeSeconds ?? 0;
+  if (!Number.isSafeInteger(maxExpiredAgeSeconds) || maxExpiredAgeSeconds < 0) {
+    throw new TokenError('invalid expiration grace');
+  }
   const parts = token.split('.');
   if (parts.length !== 3) throw new TokenError('invalid compact token');
   const [headerPart, payloadPart, signaturePart] = parts;
@@ -121,10 +129,12 @@ export async function verifyLicenseToken(
   if (claims.iss !== LICENSE_TOKEN_ISSUER || claims.aud !== LICENSE_TOKEN_AUDIENCE) {
     throw new TokenError('invalid token issuer or audience');
   }
-  if (claims.exp <= options.nowSeconds) throw new TokenError('token expired');
   if (claims.iat > options.nowSeconds + 60) throw new TokenError('token issued in the future');
   if (options.expectedFingerprint && claims.dev !== options.expectedFingerprint) {
     throw new TokenError('device fingerprint mismatch');
+  }
+  if (claims.exp <= options.nowSeconds && options.nowSeconds - claims.exp > maxExpiredAgeSeconds) {
+    throw new TokenError('token expired', 'TOKEN_EXPIRED');
   }
   return claims;
 }

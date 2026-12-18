@@ -63,8 +63,15 @@ export const LicenseGrantResponseSchema = z
   })
   .strict();
 
+export const DeactivateResponseSchema = z
+  .object({
+    deactivated: z.boolean(),
+  })
+  .strict();
+
 export type ActivateRequest = z.infer<typeof ActivateRequestSchema>;
 export type RenewRequest = z.infer<typeof RenewRequestSchema>;
 export type DeactivateRequest = z.infer<typeof DeactivateRequestSchema>;
 export type LicenseTokenClaims = z.infer<typeof LicenseTokenClaimsSchema>;
 export type LicenseGrantResponse = z.infer<typeof LicenseGrantResponseSchema>;
+export type DeactivateResponse = z.infer<typeof DeactivateResponseSchema>;

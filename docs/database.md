@@ -149,6 +149,19 @@ Los resultados son `ok`, `invalid_key`, `revoked`, `suspended`, `expired`, `devi
 
 `supabase/tests/activate-license-fn.sql` cubre 11 grupos de casos dentro de una transacción con `ROLLBACK`, incluyendo la fecha de primera activación, la reutilización de huella, límites, auditoría, hashes inválidos y permisos. Ejecutalo solo después de aplicar la migración.
 
+### Renovación y desactivación de dispositivos (E3.4)
+
+La migración `20261218220757_renew_and_deactivate_license_device.sql` agrega dos RPC atómicas, ambas `LANGUAGE plpgsql`, `SECURITY INVOKER` y `SET search_path = ''`. Validan `p_fingerprint_hash` como 64 caracteres hexadecimales minúsculos y levantan SQLSTATE `22023` si el valor es inválido. Se revoca `EXECUTE` a `PUBLIC`, `anon` y `authenticated`; solo `service_role` puede ejecutarlas.
+
+| Función                                                                                       | Parámetros                                           | Resultados                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public.renew_license_device(p_license_id uuid, p_fingerprint_hash text, p_app_version text)` | UUID de licencia, huella hasheada y versión opcional | `invalid_license`, `revoked`, `suspended`, `expired`, `device_not_found`, `device_revoked`; `ok` devuelve licencia, plan/features actuales ordenados y `device_id`. |
+| `public.deactivate_license_device(p_license_id uuid, p_fingerprint_hash text)`                | UUID de licencia y huella hasheada                   | `invalid_license`, `too_many_deactivations`; `ok` devuelve `deactivated: false` si no había fila o `true` si la borró.                                              |
+
+La renovación bloquea la licencia y el dispositivo, actualiza `last_seen_at` y `app_version` solo cuando se envía, y no escribe auditoría. La desactivación también bloquea la licencia, permite operar aunque esté vencida, suspendida o revocada, borra la fila del dispositivo y registra `license.deactivate` con solo el `device_id` en metadata. La tercera desactivación exitosa en 30 días se permite; una siguiente dentro de la ventana devuelve `too_many_deactivations` y conserva el dispositivo.
+
+`supabase/tests/renew-deactivate-fn.sql` cubre resultados, actualización de plan/features, auditoría, idempotencia, liberación del cupo, ventana móvil, permisos y huellas inválidas dentro de `BEGIN`/`ROLLBACK`. Al terminar, verificá que no persistan filas con `notes = '__renew_deactivate_test__'`.
+
 ## Datos de referencia
 
 El seed inicial crea estos códigos de feature: `monitor.basic`, `pc-profile.export`, `tweaks.office`, `tweaks.gaming`, `tweaks.advanced`, `packs.premium`, `tools.extras` y `before-after.report`.
@@ -157,7 +170,7 @@ Los planes iniciales, todos de duración ilimitada, son `free`, `office`, `gamin
 
 ## Prueba de humo RLS
 
-`pnpm db:smoke` usa solo `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` desde el entorno de la terminal. Acepta claves publishable `sb_publishable_` o la clave pública `anon` legacy; rechaza claves secret/service role. Sin sesión de usuario verifica lecturas y operaciones de escritura sobre las doce tablas, además de las RPC `is_admin`, `license_is_valid` y `activate_license_device` (51 casos).
+`pnpm db:smoke` usa solo `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` desde el entorno de la terminal. Acepta claves publishable `sb_publishable_` o la clave pública `anon` legacy; rechaza claves secret/service role. Sin sesión de usuario verifica lecturas y operaciones de escritura sobre las doce tablas, además de las RPC `is_admin`, `license_is_valid`, `activate_license_device`, `renew_license_device` y `deactivate_license_device` (53 casos).
 
 Obtené el Project URL y la clave publishable (o anon) desde el Dashboard de Supabase, **Project Settings → API / API Keys**. En PowerShell, cargalas solo para esa sesión:
 

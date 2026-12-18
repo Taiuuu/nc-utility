@@ -2,7 +2,7 @@
 
 Software de optimización de PC Windows para Nico Opti. El proyecto contempla una app de escritorio, un panel privado de administración, una landing pública y un backend Supabase.
 
-**Estado:** E3.3 completada; activación de licencias lista para la prueba manual E2E documentada. E3.4 y E3.5 siguen pendientes.
+**Estado:** E3.4 completada; activación, renovación y desactivación de licencias listas para la prueba manual E2E. E3.5 sigue pendiente.
 
 ## Requisitos
 
@@ -22,6 +22,7 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm format:check
+pnpm dev:e2e-licensing
 ```
 
 ## Edge Functions
@@ -44,6 +45,8 @@ pnpm dev:create-license -- --secrets-dir "$env:USERPROFILE\NC-Secrets\licensing"
 ```
 
 No ejecutes este comando contra secretos reales fuera de una prueba manual controlada. La guía completa de activación, verificación y limpieza está en [docs/licensing.md](./docs/licensing.md#prueba-manual-de-punta-a-punta-seccion-73).
+
+La prueba E2E de renovación y desactivación se ejecuta con `pnpm dev:e2e-licensing` después de cargar `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` y `NC_TEST_LICENSE_KEY` en la terminal. Solo debe usarse con una licencia temporal; el procedimiento y la limpieza están en [docs/licensing.md](./docs/licensing.md#prueba-e2e-de-renovacion-y-desactivacion).
 
 ## App de escritorio
 

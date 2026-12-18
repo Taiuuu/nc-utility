@@ -73,13 +73,24 @@ supabase/functions/
 │  ├─ env.ts
 │  ├─ health.ts
 │  ├─ license-key.ts
+│  ├─ license-session.ts
 │  ├─ supabase.ts
 │  ├─ token.ts
 │  └─ http.ts
 ├─ license-health/
 │  ├─ index.ts
 │  └─ deno.json
-└─ activate-license/
+├─ activate-license/
+│  ├─ index.ts
+│  ├─ handler.ts
+│  ├─ handler.test.ts
+│  └─ deno.json
+├─ renew-license/
+│  ├─ index.ts
+│  ├─ handler.ts
+│  ├─ handler.test.ts
+│  └─ deno.json
+└─ deactivate-license/
    ├─ index.ts
    ├─ handler.ts
    ├─ handler.test.ts
@@ -90,4 +101,6 @@ Las funciones usan Web Crypto estándar. `_shared` puede resolver `@nc/shared/li
 
 `license-health` comprueba la carga de secretos, la firma y verificación de un token efímero, la correspondencia con la clave pública versionada y un HMAC de prueba. `activate-license` inyecta la configuración, RPC, reloj y generador de UUID; valida el cuerpo, calcula el HMAC, llama a la función SQL transaccional y firma el grant. `_shared/supabase.ts` crea el cliente de servicio con la clave secreta actual o la variable heredada, solo en funciones Edge.
 
-La lógica transaccional y la auditoría de activación viven en `public.activate_license_device`; el handler no escribe tablas directamente. `scripts/dev/create-license.ts` es una utilidad temporal de desarrollo: lee el pepper desde una carpeta externa explícita y emite SQL por stdout, sin red ni escritura; la key se muestra una sola vez por stderr. Se reemplaza por el panel admin en E6.
+`_shared/license-session.ts` concentra la verificación de tokens de dispositivo de los dos endpoints: deriva la clave pública vigente desde la privada de configuración, verifica firma/claims/huella y aplica la gracia de renovación de 30 días. `renew-license` vuelve a consultar la licencia/dispositivo mediante `renew_license_device` y firma un grant nuevo con el plan y features actuales; `deactivate-license` llama a `deactivate_license_device` y responde el resultado idempotente. Sus handlers inyectan RPC, reloj y entorno; los índices solo conectan dependencias y sirven la función.
+
+La lógica transaccional y la auditoría viven en SQL: activación usa `public.activate_license_device`, renovación no audita y desactivación borra el dispositivo y registra solo su UUID. Ningún handler accede a tablas directamente. `scripts/dev/create-license.ts` es una utilidad temporal de desarrollo: lee el pepper desde una carpeta externa explícita y emite SQL por stdout, sin red ni escritura; la key se muestra una sola vez por stderr. `scripts/dev/e2e-licensing.mjs` usa `fetch`/`readline` nativos para una prueba manual contra Supabase, sin escribir archivos ni imprimir credenciales. La creación administrativa se reemplaza por el panel admin en E3.5/E6.

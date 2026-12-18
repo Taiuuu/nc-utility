@@ -8,9 +8,16 @@ import {
   LICENSE_TOKEN_VERSION,
   LicenseGrantResponseSchema,
   isValidLicenseKeyFormat,
+  type ActivateRequest,
   type LicenseTokenClaims,
 } from '../../../packages/shared/src/licensing/index.ts';
-import { errorResponse, jsonResponse, parseBody, readJsonBody } from '../_shared/http.ts';
+import {
+  cleanOptional,
+  errorResponse,
+  jsonResponse,
+  parseBody,
+  readJsonBody,
+} from '../_shared/http.ts';
 import { loadLicensingConfig } from '../_shared/env.ts';
 import { hashLicenseKey } from '../_shared/license-key.ts';
 import { importSigningPrivateKey, signLicenseToken } from '../_shared/token.ts';
@@ -86,19 +93,6 @@ function structuredLog(
   (dependencies.log ?? ((value) => console.log(JSON.stringify(value))))(entry);
 }
 
-function cleanOptional(value: string | undefined, maxLength: number): string | null {
-  if (value === undefined) return null;
-  const cleaned = [...value]
-    .filter((character) => {
-      const codePoint = character.codePointAt(0) ?? 0;
-      return !(codePoint <= 31 || (codePoint >= 127 && codePoint <= 159));
-    })
-    .join('')
-    .trim()
-    .slice(0, maxLength);
-  return cleaned.length > 0 ? cleaned : null;
-}
-
 function asIsoTimestamp(epochSeconds: number): string {
   return new Date(epochSeconds * 1000).toISOString();
 }
@@ -119,7 +113,7 @@ export function createActivateLicenseHandler(
     const body = await readJsonBody(request, { method: 'POST', maxBytes: 4096 });
     if (!body.ok) return body.response;
 
-    const parsedRequest = parseBody(ActivateRequestSchema, body.data);
+    const parsedRequest = parseBody<ActivateRequest>(ActivateRequestSchema, body.data);
     if (!parsedRequest.ok) return parsedRequest.response;
     const input = parsedRequest.data;
 
